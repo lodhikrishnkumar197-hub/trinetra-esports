@@ -35,7 +35,7 @@ $('list').innerHTML=`<button class="pill" onclick="goHome()">← Back</button><h
 </script><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,doc,query,orderBy,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,doc,query,orderBy,onSnapshot,getDoc,getDocs,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCskKKU5SmDx9Spyk7HiMec3xTk79Ytg1A",authDomain:"trinetra-esports-686b9.firebaseapp.com",projectId:"trinetra-esports-686b9",storageBucket:"trinetra-esports-686b9.firebasestorage.app",messagingSenderId:"348018667542",appId:"1:348018667542:web:c94a0321c1171960728537"}),auth=getAuth(app),db=getFirestore(app);
 let T=[],L={},U=null,off=[],err='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -45,9 +45,20 @@ const login=()=>U?(confirm('Sign out karein?')&&signOut(auth)):signInWithPopup(a
 const [bell,me,wallet]=document.querySelectorAll('header .pill');me.onclick=login;wallet.textContent='TEST ₹0';
 window.draw=()=>{const br=mode==='br',chips=(a,cur,v)=>`<div class="tabs">${a.map(x=>`<button class="${x===cur?'gold':''}" onclick="${v}='${x}';draw()">${x}</button>`).join('')}</div>`;
 const list=T.filter(t=>cat(t)===mode&&(!br||t.mode===sub)&&status(t)===st);
-$('list').innerHTML=`<button class="pill" onclick="goHome()">← Back</button><h2 style="margin-top:14px">${{br:'Battle Royale',lw:'Lone Wolf',cs:'CS',cu:'Custom'}[mode]}</h2>${br?chips(['Solo','Duo','Squad'],sub,'sub'):''}${chips(['Live','Upcoming','Closed'],st,'st')}`+(list.map(t=>`<article class="match"><div class="row red"><span>FREE FIRE · ${esc(t.mode)}</span><span>${st.toUpperCase()}</span></div><h3>${esc(t.title)}</h3><div class="row stats"><div>ENTRY<b>${t.type==='paid'?'PAID (BAND)':'FREE'}</b></div><div>PRIZE<b style="color:#f3d15a">TEST</b></div><div>SLOTS<b>${esc(t.slots)}</b></div></div><b>📅 ${t.at?new Date(t.at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Time set nahi'}</b></article>`).join('')||`<p style="padding:24px 4px">${!U?'Matches dekhne ke liye upar 👤 se Google login karein.':err||'Is tab me koi match nahi.'}</p>`)};
-const redraw=()=>{if(!$('list').hidden)window.draw()};
+$('list').innerHTML=`<button class="pill" onclick="goHome()">← Back</button><h2 style="margin-top:14px">${{br:'Battle Royale',lw:'Lone Wolf',cs:'CS',cu:'Custom'}[mode]}</h2>${br?chips(['Solo','Duo','Squad'],sub,'sub'):''}${chips(['Live','Upcoming','Closed'],st,'st')}`+(list.map(t=>`<article class="match"><div class="row red"><span>FREE FIRE · ${esc(t.mode)}</span><span>${st.toUpperCase()}</span></div><h3>${esc(t.title)}</h3><div class="row stats"><div>ENTRY<b>${t.type==='paid'?'PAID (BAND)':'FREE'}</b></div><div>PRIZE<b style="color:#f3d15a">TEST</b></div><div>SLOTS<b>${esc(t.slots)}</b></div></div><b>📅 ${t.at?new Date(t.at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Time set nahi'}</b>${t.type!=='paid'&&status(t)==='Upcoming'?`<p style="margin-top:12px"><button class="join" onclick="book('${t.id}')">JOIN</button></p>`:''}</article>`).join('')||`<p style="padding:24px 4px">${!U?'Matches dekhne ke liye upar 👤 se Google login karein.':err||'Is tab me koi match nahi.'}</p>`)};
+const redraw=()=>{if(!$('list').hidden&&!$('bf'))window.draw()};
 document.querySelectorAll('#soc button').forEach((b,i)=>b.onclick=()=>{const u=L[['yt','ig','dc','wa'][i]];/^https?:\/\//.test(u||'')?open(u,'_blank','noopener'):window.soon(U?'Link abhi set nahi hai':'Pehle login karein')});
+const open5=t=>!t.done&&t.type!=='paid'&&(!t.at||Date.now()<t.at-3e5);
+window.book=async id=>{const t=T.find(x=>x.id===id);if(!U||!t)return;if(!open5(t))return window.soon('Booking band ho chuki hai');
+try{if((await getDoc(doc(db,'tournaments',id,'bookings',U.uid))).exists())return window.soon('Aapka slot pehle se book hai ✔');
+if((await getDocs(collection(db,'tournaments',id,'bookings'))).size>=+t.slots)return window.soon('Slots full hain')}catch(e){return window.soon('Check nahi hua: '+e.code)}
+const n=t.mode==='Solo'?1:t.mode==='Duo'?2:5,need=Math.min(n,4),inp=(i,ph)=>`<input id="${i}" placeholder="${ph}" style="width:100%;margin:4px 0;padding:12px;border-radius:10px;border:1px solid #4a3e1c;background:#111;color:#fff;font:inherit">`;
+$('list').innerHTML=`<div id="bf" class="match"><h3>${esc(t.title)}</h3>${inp('bt',n===1?'Aapka naam':'Team ka naam')}${Array.from({length:n},(_,i)=>inp('u'+i,'Player '+(i+1)+' UID'+(i<need?'':' (optional)'))+inp('n'+i,'Player '+(i+1)+' game naam')).join('')}${inp('ig','Instagram ID')}${inp('ph','Mobile number (10 ank)')}<small>Instagram aur number sirf admin ke liye hain.</small><p style="margin-top:12px"><button class="join" id="go">BOOK</button> <button class="pill" id="no">Cancel</button></p></div>`;
+const val=i=>$(i).value.trim();$('no').onclick=()=>window.draw();
+$('go').onclick=async()=>{const team=val('bt'),ig=val('ig'),ph=val('ph'),all=Array.from({length:n},(_,i)=>({uid:val('u'+i),name:val('n'+i)})),pl=all.filter((p,i)=>i<need||p.uid);
+if(!team||!ig||!/^\d{10}$/.test(ph)||pl.some(p=>!/^\d{6,12}$/.test(p.uid)||!p.name))return window.soon('Saari details sahi bharein');
+if(!open5(t))return window.soon('Booking band ho chuki hai');$('go').disabled=true;
+try{await setDoc(doc(db,'tournaments',id,'contacts',U.uid),{ig,ph,ts:serverTimestamp()});await setDoc(doc(db,'tournaments',id,'bookings',U.uid),{team,pl,by:U.displayName||'',ts:serverTimestamp()});window.draw();window.soon('Slot book ho gaya ✔')}catch(e){$('go').disabled=false;window.soon('Book nahi hua: '+e.code)}}};
 onAuthStateChanged(auth,u=>{U=u;off.forEach(f=>f());off=[];T=[];L={};err='';me.textContent=u?(u.displayName||'P')[0].toUpperCase():'👤';
 if(u){off=[onSnapshot(query(collection(db,'tournaments'),orderBy('ts','desc')),s=>{T=s.docs.map(d=>({id:d.id,...d.data()}));err='';redraw()},e=>{err='Data nahi aaya: '+e.code;window.soon(err);redraw()}),onSnapshot(doc(db,'settings','links'),s=>{L=s.data()||{}},()=>{})]}redraw()});
 </script>
