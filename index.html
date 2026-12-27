@@ -44,8 +44,8 @@ import{getFirestore,collection,doc,query,orderBy,onSnapshot,getDoc,getDocs,setDo
 const app=initializeApp({apiKey:"AIzaSyCskKKU5SmDx9Spyk7HiMec3xTk79Ytg1A",authDomain:"trinetra-esports-686b9.firebaseapp.com",projectId:"trinetra-esports-686b9",storageBucket:"trinetra-esports-686b9.firebasestorage.app",messagingSenderId:"348018667542",appId:"1:348018667542:web:c94a0321c1171960728537"}),auth=getAuth(app),db=getFirestore(app);
 let T=[],L={},U=null,off=[],err='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const cat=t=>/lone|1\s*v\s*1/i.test(t.title)?'lw':/\bcs\b|clash/i.test(t.title)?'cs':/custom/i.test(t.title)?'cu':'br';
-const status=t=>t.done?'Closed':t.at&&t.at<=Date.now()?'Live':'Upcoming';
+const cat=t=>t.cat||(/lone|1\s*v\s*1/i.test(t.title)?'lw':/\bcs\b|clash/i.test(t.title)?'cs':/custom/i.test(t.title)?'cu':'br');
+const status=t=>t.done||t.closed?'Closed':t.at&&t.at<=Date.now()?'Live':'Upcoming';
 const login=()=>U?(confirm('Sign out karein?')&&signOut(auth)):signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>window.soon('Login fail: '+e.code));
 const [bell,me,wallet]=document.querySelectorAll('header .pill');me.onclick=login;wallet.textContent='TEST ₹0';
 window.draw=()=>{const br=mode==='br',chips=(a,cur,v)=>`<div class="tabs">${a.map(x=>`<button class="${x===cur?'gold':''}" onclick="${v}='${x}';draw()">${x}</button>`).join('')}</div>`;
@@ -53,7 +53,7 @@ const list=T.filter(t=>cat(t)===mode&&(!br||t.mode===sub)&&status(t)===st);
 $('list').innerHTML=`<button class="pill" onclick="goHome()">← Back</button><h2 style="margin-top:14px">${{br:'Battle Royale',lw:'Lone Wolf',cs:'CS',cu:'Custom'}[mode]}</h2>${br?chips(['Solo','Duo','Squad'],sub,'sub'):''}${chips(['Live','Upcoming','Closed'],st,'st')}`+(list.map(t=>`<article class="match"><div class="row red"><span>FREE FIRE · ${esc(t.mode)}</span><span>${st.toUpperCase()}</span></div><h3>${esc(t.title)}</h3><div class="row stats"><div>ENTRY<b>${t.type==='paid'?'PAID (BAND)':'FREE'}</b></div><div>PRIZE<b style="color:#f3d15a">TEST</b></div><div>SLOTS<b>${esc(t.slots)}</b></div></div><b>📅 ${t.at?new Date(t.at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Time set nahi'}</b>${t.type!=='paid'&&status(t)==='Upcoming'?`<p style="margin-top:12px"><button class="join" onclick="book('${t.id}')">JOIN</button></p>`:''}</article>`).join('')||`<p style="padding:24px 4px">${!U?'Matches dekhne ke liye upar 👤 se Google login karein.':err||'Is tab me koi match nahi.'}</p>`)};
 const redraw=()=>{if(!$('list').hidden&&!$('bf'))window.draw()};
 document.querySelectorAll('#soc button').forEach((b,i)=>b.onclick=()=>{const u=L[['yt','ig','dc','wa'][i]];/^https?:\/\//.test(u||'')?open(u,'_blank','noopener'):window.soon(U?'Link abhi set nahi hai':'Pehle login karein')});
-const open5=t=>!t.done&&t.type!=='paid'&&(!t.at||Date.now()<t.at-3e5);
+const open5=t=>!t.done&&!t.closed&&t.type!=='paid'&&(!t.at||Date.now()<t.at-3e5);
 window.book=async id=>{const t=T.find(x=>x.id===id);if(!U||!t)return;if(!open5(t))return window.soon('Booking band ho chuki hai');
 try{if((await getDoc(doc(db,'tournaments',id,'bookings',U.uid))).exists())return window.soon('Aapka slot pehle se book hai ✔');
 if((await getDocs(collection(db,'tournaments',id,'bookings'))).size>=+t.slots)return window.soon('Slots full hain')}catch(e){return window.soon('Check nahi hua: '+e.code)}
@@ -77,6 +77,7 @@ function showEvent(){page(`<div id="bf" class="match">${EV.img?`<img src="${esc(
 function paintEvent(){if(!EV||EV.on===false||!EV.title){hero.innerHTML=heroOld;hero.style.background=heroBg;return}hero.style.background=EV.img?`url(${EV.img}) center/cover`:'';hero.innerHTML=`<h1>${esc(EV.title)}</h1><p><b>${esc(EV.date)}</b></p><p style="margin-top:12px"><button class="gold">View details</button></p>`;hero.querySelector('button').onclick=showEvent}
 async function rooms(){if(!U)return;page('<div id="bf"><h2 style="margin-top:14px">Room Info</h2><div id="rl">Load ho raha hai…</div></div>');let o='';for(const t of T.filter(t=>!t.done)){try{if(!(await getDoc(doc(db,'tournaments',t.id,'bookings',U.uid))).exists())continue;const r=(await getDoc(doc(db,'tournaments',t.id,'room','info'))).data();o+=`<div class="match"><h3>${esc(t.title)}</h3>${r?`Room ID: <b>${esc(r.room)}</b><br>Password: <b>${esc(r.pass)}</b>`:'Room ID abhi release nahi hua'}</div>`}catch(e){o+=`<p>${esc(e.code)}</p>`}}const el=$('rl');if(el)el.innerHTML=o||'Aapka koi booked match nahi'}
 document.querySelectorAll('#nav button')[1].onclick=rooms;
+bell.onclick=async()=>{if(!U)return;try{const q=await getDocs(query(collection(db,'users',U.uid,'notifs'),orderBy('ts','desc')));page('<div id="bf"><h2 style="margin-top:14px">Notifications</h2>'+(q.docs.map(d=>`<div class="match"><b>${esc(d.data().title)}</b><p>${esc(d.data().x)}</p></div>`).join('')||'Koi notification nahi')+'</div>')}catch(e){window.soon(e.code)}};
 onAuthStateChanged(auth,u=>{$('lg').hidden=!!u;if(u){$('lp').value='';try{if(!dev())localStorage.setItem(KEY,u.uid)}catch{}}U=u;off.forEach(f=>f());off=[];T=[];L={};err='';me.textContent=u?(u.displayName||'P')[0].toUpperCase():'👤';
 if(u){off=[onSnapshot(doc(db,'settings','event'),s=>{EV=s.data();paintEvent()},()=>{}),onSnapshot(query(collection(db,'tournaments'),orderBy('ts','desc')),s=>{T=s.docs.map(d=>({id:d.id,...d.data()}));err='';redraw()},e=>{err='Data nahi aaya: '+e.code;window.soon(err);redraw()}),onSnapshot(doc(db,'settings','links'),s=>{L=s.data()||{}},()=>{})]}redraw()});
 </script>
