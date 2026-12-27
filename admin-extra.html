@@ -1,0 +1,31 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trinetra Admin Extra</title>
+<style>body{background:#0d0d0f;color:#fbf3dc;font:14px sans-serif;max-width:440px;margin:auto;padding:14px}input,textarea,select,button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #4a3e1c;background:#17150f;color:#fff;font:inherit}button{background:#d4af37;color:#111;font-weight:700}section{border:1px solid #333;border-radius:14px;padding:12px;margin:14px 0}img{max-width:160px;display:block}#msg{position:sticky;top:0;background:#0d0d0f;color:#ffd866}[hidden]{display:none}</style></head><body>
+<h2>Trinetra Admin Extra</h2><p id="msg"></p>
+<div id="login"><button id="gg">Google se login</button><input id="m" inputmode="numeric" placeholder="Mobile number"><input id="p" type="password" placeholder="Password"><button id="in">Login</button></div>
+<div id="panel" hidden>
+<section><h3>Home poster</h3><input type="file" id="bimg" accept="image/*"><input id="btitle" placeholder="Title"><textarea id="bdet" rows="4" placeholder="Details"></textarea><button id="bsave">Poster save</button></section>
+<section><h3>Room ID / Password</h3><select id="tid"></select><input id="rid" placeholder="Room ID"><input id="rpass" placeholder="Password"><button id="rsave">Players ko bhejein</button></section>
+<section><h3>Payment requests</h3><p>Approve karne se pehle apne bank/UPI app me UTR aur amount milayein.</p><div id="reqs"></div></section>
+<section><h3>Payment details</h3><img id="qrv" alt=""><input type="file" id="qr" accept="image/*"><input id="upi" placeholder="UPI ID"><button id="psave">QR / UPI save</button></section>
+<button id="out">Log out</button></div>
+<script type="module">
+import{auth,db}from"./firebase.js";
+import{GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{doc,getDoc,setDoc,collection,query,where,onSnapshot,serverTimestamp,runTransaction,increment}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const $=i=>document.getElementById(i),say=m=>$('msg').textContent=m,fail=e=>say('Nahi hua: '+(e.code||e.message));let subs=[];
+const shrink=(f,max)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};i.onerror=no;i.src=URL.createObjectURL(f)});
+$('gg').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+$('in').onclick=()=>signInWithEmailAndPassword(auth,$('m').value.trim()+'@mobile.trinetra.app',$('p').value).catch(fail);
+$('out').onclick=()=>signOut(auth);
+const save=async(id,data)=>{try{await setDoc(doc(db,'settings',id),data,{merge:true});say('Save ho gaya ✔')}catch(e){fail(e)}};
+$('bsave').onclick=async()=>{const d={title:$('btitle').value.trim(),details:$('bdet').value.trim()},f=$('bimg').files[0];if(f)d.img=await shrink(f,900);save('banner',d)};
+$('psave').onclick=async()=>{const d={upi:$('upi').value.trim()},f=$('qr').files[0];if(!/^[\w.-]+@\w+$/.test(d.upi))return say('Sahi UPI ID daalein');if(f)d.qr=await shrink(f,700);save('pay',d)};
+$('rsave').onclick=async()=>{const t=$('tid').value,rid=$('rid').value.trim(),pass=$('rpass').value.trim();if(!t||!rid||!pass)return say('Match, ID aur password daalein');try{await setDoc(doc(db,'rooms',t),{rid,pass,at:serverTimestamp()});say('Book karne walon ko dikhne laga ✔')}catch(e){fail(e)}};
+const decide=(utr,ok)=>runTransaction(db,async x=>{const r=doc(db,'payments',utr),d=(await x.get(r)).data();if(d.status!=='pending')throw Error('Pehle hi ho chuka');x.update(r,{status:ok?'approved':'rejected'});if(ok)x.update(doc(db,'wallets',d.uid),{bal:increment(d.amt)})}).then(()=>say('Ho gaya ✔'),fail);
+onAuthStateChanged(auth,async u=>{subs.forEach(s=>s());subs=[];$('panel').hidden=true;$('login').hidden=!!u;if(!u)return;
+ if(!(await getDoc(doc(db,'admins',u.uid))).exists()){say('Ye account admin nahi hai');return signOut(auth)}
+ $('panel').hidden=false;say('');
+ for(const[id,f]of[['banner',d=>{$('btitle').value=d.title||'';$('bdet').value=d.details||''}],['pay',d=>{$('upi').value=d.upi||'';$('qrv').src=d.qr||''}]])f((await getDoc(doc(db,'settings',id))).data()||{});
+ subs.push(onSnapshot(collection(db,'tournaments'),s=>{const old=$('tid').value;$('tid').replaceChildren(...s.docs.filter(d=>!d.data().done).map(d=>new Option(d.data().title,d.id)));if(old)$('tid').value=old},fail));
+ subs.push(onSnapshot(query(collection(db,'payments'),where('status','==','pending')),s=>{$('reqs').replaceChildren(...s.docs.map(d=>{const v=d.data(),p=document.createElement('p');p.textContent=`₹${v.amt} · UTR ${d.id} · User ${v.uid}`;for(const[n,ok]of[['Approve',true],['Reject',false]]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(confirm(n+' ₹'+v.amt+'?'))decide(d.id,ok)};p.append(b)}return p}))},fail))});
+</script></body></html>
