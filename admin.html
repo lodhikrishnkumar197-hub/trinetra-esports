@@ -1,77 +1,938 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=1200"><title>Trinetra Admin</title><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#f6efd9;font:14px system-ui;min-width:1200px}h1,h2,h3,.n{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 12px}h1 b{color:#eac24a}
-aside{position:fixed;inset:0 auto 0 0;width:230px;background:#111114;border-right:1px solid #38311b;padding:18px 12px;overflow:auto}main{margin-left:230px;padding:24px}
-input,select,textarea,button{font:inherit;color:inherit;background:#17161a;border:1px solid #4a3e1c;border-radius:9px;padding:10px}input,select,textarea{width:100%;margin:4px 0}button{cursor:pointer}aside button{display:block;width:100%;text-align:left;border:0;margin:2px 0;background:none}.g,aside button.g{background:linear-gradient(135deg,#f8e27c,#b78c22);color:#141005;font-weight:800}
-.c{background:#17171b;border:1px solid #3a3219;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 0 18px #c79a2418}.k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.k .n{font-size:36px;color:#f4d35c;margin:0}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #2c2a22;padding:10px;text-align:left;vertical-align:top}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#msg{color:#f4d35c;min-height:20px}#lg{max-width:360px;margin:100px auto}[hidden]{display:none!important}
-body{background:#0a0a0c;font-family:Inter,system-ui}.n,h1,h2,h3{font-family:'Barlow Condensed',sans-serif;letter-spacing:.3px}
-aside{width:240px;background:#0f0f12;border-color:#2a2617}main{margin-left:240px;padding:0 26px 30px}
-aside button{padding:11px 14px;border-radius:11px;color:#b9b6ac}aside button.g{background:linear-gradient(90deg,#3a2f0e,#1d190d);color:#ffd866;border:1px solid #6b5720}.grp{font-size:10px;letter-spacing:2px;color:#6f6b5e;margin:16px 12px 4px}
-.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;background:#0a0a0cf2;border-bottom:1px solid #232117;margin:0 -26px 20px;padding:14px 26px}.top .ttl{width:250px}.top small{color:#eac24a;letter-spacing:3px;font-size:10px;font-weight:700}.top .h{font:700 26px 'Barlow Condensed';text-transform:uppercase}.top input{flex:1;background:#141418;border-color:#24232b;border-radius:12px;padding:12px 16px}.who{display:flex;gap:10px;align-items:center;background:#141418;border-radius:14px;padding:8px 14px}.av{width:36px;height:36px;border-radius:50%;border:2px solid #eac24a;display:grid;place-items:center;font-weight:800}
-h1{font-size:34px;margin:0 0 4px}h1 b{background:linear-gradient(#f8e27c,#b78c22);-webkit-background-clip:text;color:transparent}
-.c{background:linear-gradient(160deg,#1a1a1f,#121216);border-color:#2b2920;border-radius:18px;box-shadow:0 10px 30px #0008}.c h3{border-left:3px solid #eac24a;padding-left:9px}
-.g{border-color:#eac24a;box-shadow:0 4px 16px #d9ae3240}input,select,textarea{background:#0c0c0f;border-color:#2b2a31;border-radius:12px;padding:12px}
-.k{grid-template-columns:repeat(5,1fr);margin-bottom:14px}.s{position:relative;overflow:hidden;min-height:140px;margin:0}.s:after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:var(--a);filter:blur(30px);opacity:.75}
-.s .l{display:flex;gap:9px;align-items:center;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#aaa69a;font-weight:700}.s i{font-style:normal;width:26px;height:26px;flex:none;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,#111);color:var(--a)}.k .s .n{font-size:40px;color:#fbf5df;margin:14px 0 4px}.s small{color:#8d8a80}
-input[type=file]{border:1px dashed #6b5720;padding:30px;text-align:center;color:#f4d35c}th{font-size:10px;letter-spacing:1.5px;color:#8d8a80;text-transform:uppercase}tr:hover td{background:#1d1c20}.tg{display:flex;justify-content:flex-end;gap:4px;margin-bottom:14px}.tg button{border:0;padding:9px 16px}
-</style></head><body>
-<div id="lg" class="c"><h2>🛡️ Admin login</h2><input id="aid" maxlength="12" placeholder="12 ank ki Admin ID"><input id="pw" type="password" placeholder="Password"><button class="g" id="li">Login</button><p id="le"></p></div>
-<div id="app" hidden><aside><h2>Trinetra <span style="color:#eac24a">Admin</span></h2><nav id="nav"></nav><button id="out">Sign out</button></aside><main><div class="top"><div class="ttl"><small id="sec">DASHBOARD</small><div class="h" id="ttl">Overview</div></div><input id="find" placeholder="⌕  Is page me search karein…"><button id="bell" data-a="go" data-i="note" aria-label="Send notification">🔔</button><div class="who"><div class="av">TE</div><div><b>Trinetra</b><br><small style="letter-spacing:0">Owner · Admin</small></div></div></div><p id="msg" role="status"></p><div id="v"></div></main></div>
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <title>TRINETRA ESPORTS · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+:root{
+  --bg:#0a0a0c; --panel:#121215; --panel-2:#18181c; --panel-3:#1f1f25;
+  --line:rgba(212,175,55,.18); --line-soft:rgba(255,255,255,.07);
+  --gold:#d4af37; --gold-hi:#f6e27a; --gold-lo:#8a6a1f; --cream:#f7f1de; --muted:#9a9686;
+  --red:#ff4d5e; --green:#3ddc84; --teal:#22d3c5; --violet:#8b5cf6; --amber:#ffb020;
+  --gold-grad:linear-gradient(135deg,#f6e27a 0%,#d4af37 45%,#8a6a1f 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#060607}
+body{font-family:Inter,system-ui,sans-serif;color:var(--cream);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:248px 1fr;height:100vh;min-width:1200px;background:
+  radial-gradient(90% 40% at 60% -5%,rgba(212,175,55,.09),transparent 60%),var(--bg)}
+.display{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.gold-text{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* sidebar */
+.side{background:linear-gradient(180deg,#121215,#0b0b0d);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;overflow-y:auto;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px;border-bottom:1px solid var(--line-soft);margin-bottom:12px}
+.brand svg{width:38px;height:38px;flex:none}
+.brand .w{font-family:'Barlow Condensed';font-weight:900;font-size:19px;line-height:.92;letter-spacing:.04em}
+.brand .w small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.32em;color:var(--gold)}
+.grp{font-size:10px;font-weight:800;letter-spacing:.18em;color:#6f6a5a;text-transform:uppercase;margin:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:none;color:#bdb8a5;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;position:relative}
+.nav:hover{background:rgba(255,255,255,.04);color:var(--cream)}
+.nav .ic{width:18px;text-align:center;color:var(--gold);font-size:14px;flex:none}
+.nav.on{background:linear-gradient(90deg,rgba(212,175,55,.18),rgba(212,175,55,.02));border-color:rgba(246,226,122,.35);color:var(--gold-hi)}
+.nav.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--gold-grad);box-shadow:0 0 10px rgba(246,226,122,.7)}
+.side-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--muted);line-height:1.5}
+.side-foot b{color:var(--green);font-weight:700}
+
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.top{height:72px;flex:none;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#131316,#0c0c0e)}
+.crumb{min-width:190px}
+.crumb .k{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.crumb .t{font-family:'Barlow Condensed';font-weight:900;font-size:26px;line-height:1;text-transform:uppercase;margin-top:2px}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;width:360px;height:40px;padding:0 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line-soft)}
+.search:focus-within{border-color:rgba(246,226,122,.55);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.search input{flex:1;background:none;border:0;outline:0;font-size:13.5px}
+.search input::placeholder{color:#6f6a5a}
+.search kbd{font:600 11px Inter;color:var(--muted);border:1px solid var(--line-soft);padding:2px 6px;border-radius:6px}
+.ibtn{width:40px;height:40px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line-soft);display:grid;place-items:center;position:relative;cursor:pointer;font-size:16px;color:var(--gold-hi)}
+.ibtn .dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid #0c0c0e}
+.admin{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line-soft)}
+.admin .av{width:34px;height:34px;border-radius:50%;padding:2px;background:var(--gold-grad)}
+.admin .av div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3b3340,#17151b);display:grid;place-items:center;font:800 12px 'Barlow Condensed';color:var(--gold-hi)}
+.admin b{display:block;font-size:13px}
+.admin small{font-size:11px;color:var(--gold)}
+.content{flex:1;overflow-y:auto;padding:22px 26px 30px;scrollbar-width:thin;scrollbar-color:#2a2a30 transparent}
+
+/* generic */
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.pagehead h1{font-family:'Barlow Condensed';font-weight:900;font-size:34px;line-height:1;text-transform:uppercase}
+.pagehead p{color:var(--muted);font-size:13px;margin-top:6px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g-kpi{grid-template-columns:repeat(5,1fr)}
+.g-2{grid-template-columns:1.6fr 1fr}
+.g-3{grid-template-columns:1fr 1fr 1fr}
+.g-half{grid-template-columns:1fr 1fr}
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03)}
+.card.glow{box-shadow:0 0 0 1px rgba(246,226,122,.18),0 0 26px rgba(212,175,55,.12),0 10px 30px rgba(0,0,0,.4)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-h h3{font-family:'Barlow Condensed';font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+.card-h h3 i{display:inline-block;width:3px;height:14px;background:var(--gold-grad);border-radius:2px;margin-right:8px;vertical-align:-1px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.kpi{padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,#1c1b1f,#121215 70%);border:1px solid var(--line);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,var(--acc,rgba(212,175,55,.25)),transparent 70%)}
+.kpi .l{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.kpi .l i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;background:color-mix(in srgb,var(--acc,#d4af37) 18%,transparent);color:var(--acc,var(--gold-hi))}
+.kpi .v{font-family:'Barlow Condensed';font-weight:900;font-size:38px;line-height:1;margin-top:10px;letter-spacing:.01em}
+.kpi .d{font-size:11.5px;margin-top:8px;color:var(--muted)}
+.kpi .d b{color:var(--green)}
+.kpi .d b.down{color:var(--red)}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:#0c0c0e;border:1px solid var(--line-soft)}
+.seg button{height:30px;padding:0 13px;border-radius:9px;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--gold-grad);color:#15110a}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line-soft);margin-bottom:14px}
+.tabs button{height:38px;padding:0 14px;border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;position:relative;white-space:nowrap}
+.tabs button .n{margin-left:6px;font-size:10.5px;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,.07);color:var(--cream)}
+.tabs button.on{color:var(--gold-hi)}
+.tabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--gold-grad);border-radius:2px;box-shadow:0 0 10px rgba(246,226,122,.6)}
+.btn{height:36px;padding:0 15px;border-radius:11px;border:1px solid var(--line-soft);background:var(--panel-3);color:var(--cream);font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:rgba(246,226,122,.4)}
+.btn.gold{background:var(--gold-grad);color:#15110a;border-color:transparent;box-shadow:0 6px 18px rgba(212,175,55,.25)}
+.btn.red{background:linear-gradient(135deg,#ff4d5e,#b3203a);border-color:transparent;color:#fff}
+.btn.ghost{background:none}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:9px}
+.btn.danger{color:#ff7a86;border-color:rgba(255,77,94,.35);background:rgba(255,77,94,.08)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.input,.select,.textarea{height:40px;border-radius:11px;background:#0c0c0e;border:1px solid var(--line-soft);padding:0 12px;outline:0;width:100%;font-size:13.5px}
+.textarea{height:auto;min-height:84px;padding:10px 12px;resize:vertical}
+.input:focus,.select:focus,.textarea:focus{border-color:rgba(246,226,122,.55);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.select option{background:#121215}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-soft);background:#0c0c0e;color:var(--muted);font-weight:700;font-size:12.5px;cursor:pointer}
+.chip.on{border-color:rgba(246,226,122,.6);background:linear-gradient(135deg,rgba(212,175,55,.25),rgba(212,175,55,.05));color:var(--gold-hi);box-shadow:0 0 14px rgba(212,175,55,.15)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:7px;white-space:nowrap}
+.b-live{background:rgba(255,77,94,.14);color:#ff7a86;border:1px solid rgba(255,77,94,.4)}
+.b-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.b-up{background:rgba(61,220,132,.12);color:var(--green);border:1px solid rgba(61,220,132,.35)}
+.b-done{background:rgba(255,255,255,.06);color:#b9b4a2;border:1px solid rgba(255,255,255,.12)}
+.b-gold{background:rgba(212,175,55,.14);color:var(--gold-hi);border:1px solid rgba(246,226,122,.4)}
+.b-demo{background:rgba(255,176,32,.12);color:var(--amber);border:1px dashed rgba(255,176,32,.6)}
+.b-pend{background:rgba(255,176,32,.12);color:var(--amber);border:1px solid rgba(255,176,32,.35)}
+.b-ok{background:rgba(61,220,132,.12);color:var(--green);border:1px solid rgba(61,220,132,.35)}
+.b-bad{background:rgba(255,77,94,.12);color:#ff7a86;border:1px solid rgba(255,77,94,.35)}
+.b-type-paid{background:rgba(212,175,55,.14);color:var(--gold-hi);border:1px solid rgba(246,226,122,.35)}
+.b-type-free{background:rgba(34,211,197,.12);color:var(--teal);border:1px solid rgba(34,211,197,.35)}
+.b-type-practice{background:rgba(139,92,246,.14);color:#b59cff;border:1px solid rgba(139,92,246,.4)}
+
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line-soft);font-size:13px;vertical-align:middle;white-space:nowrap}
+tbody tr:hover td{background:rgba(212,175,55,.04)}
+td .sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.av-s{width:32px;height:32px;border-radius:50%;padding:2px;background:var(--gold-grad);flex:none;display:inline-block;vertical-align:middle;margin-right:9px}
+.av-s div{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#3b3340,#17151b);display:grid;place-items:center;font:800 11px 'Barlow Condensed';color:var(--gold-hi)}
+.who{display:flex;align-items:center}
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line-soft)}
+.proof{width:64px;height:44px;border-radius:9px;background:linear-gradient(135deg,#2a2510,#14130d);border:1px solid rgba(246,226,122,.35);position:relative;overflow:hidden;cursor:pointer;flex:none}
+.proof::before{content:"";position:absolute;left:8px;right:8px;top:9px;height:3px;border-radius:2px;background:rgba(246,226,122,.6);box-shadow:0 7px 0 rgba(246,226,122,.35),0 14px 0 rgba(246,226,122,.25)}
+.proof span{position:absolute;right:4px;bottom:3px;font-size:8px;font-weight:800;color:var(--gold-hi);letter-spacing:.06em}
+.bar{height:6px;border-radius:4px;background:#26262c;overflow:hidden;min-width:110px}
+.bar i{display:block;height:100%;background:var(--gold-grad);border-radius:4px;box-shadow:0 0 8px rgba(246,226,122,.5)}
+.bar.red i{background:linear-gradient(90deg,#ff4d5e,#ff8a94)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+.li:last-child{border-bottom:0}
+.li .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex:none;background:color-mix(in srgb,var(--acc,#d4af37) 16%,transparent);color:var(--acc,var(--gold-hi));border:1px solid color-mix(in srgb,var(--acc,#d4af37) 35%,transparent)}
+.li .grow{flex:1;min-width:0}
+.li .grow b{display:block;font-size:13px}
+.li .grow small{font-size:11.5px;color:var(--muted)}
+.li .amt{font-family:'Barlow Condensed';font-weight:800;font-size:18px}
+.chartbox{position:relative;height:250px}
+.chartbox.tall{height:300px}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.stat-row:last-child{border-bottom:0}
+.stat-row b{font-family:'Barlow Condensed';font-size:19px;font-weight:800}
+.demo-tag{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.14em;padding:5px 10px;border-radius:8px;background:rgba(255,176,32,.1);border:1px dashed rgba(255,176,32,.7);color:var(--amber);text-transform:uppercase}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.span2{grid-column:span 2}
+.radio-card{flex:1;padding:12px 14px;border-radius:13px;border:1px solid var(--line-soft);background:#0c0c0e;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+.radio-card .dot{width:16px;height:16px;border-radius:50%;border:2px solid #4a4638;flex:none;margin-top:2px}
+.radio-card.on{border-color:rgba(246,226,122,.6);background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.03));box-shadow:0 0 16px rgba(212,175,55,.12)}
+.radio-card.on .dot{border-color:var(--gold-hi);background:radial-gradient(circle,var(--gold-hi) 40%,transparent 45%)}
+.radio-card b{font-size:13.5px;display:block}
+.radio-card small{font-size:11.5px;color:var(--muted)}
+.uploader{height:132px;border-radius:14px;border:1.5px dashed rgba(246,226,122,.4);background:radial-gradient(120% 120% at 50% 0%,rgba(212,175,55,.12),transparent 60%),#0c0c0e;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12.5px;cursor:pointer;position:relative;overflow:hidden}
+.uploader b{color:var(--gold-hi);display:block;font-size:13.5px;margin-bottom:4px}
+.banner-prev{height:100%;border-radius:12px;background:linear-gradient(120deg,#1a1505,#2c2208 55%,#0c0a06);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+.banner-prev::before{content:"";position:absolute;right:-30px;top:-30px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(246,226,122,.45),transparent 70%)}
+.banner-prev .t{font-family:'Barlow Condensed';font-weight:900;font-size:24px;text-transform:uppercase;line-height:1;position:relative}
+.banner-prev .s{font-size:11px;color:var(--gold-hi);font-weight:700;letter-spacing:.12em;margin-top:5px;position:relative}
+.prize-tile{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.prize-tile .p{padding:12px;border-radius:13px;background:#0c0c0e;border:1px solid var(--line-soft);text-align:center}
+.prize-tile .p.first{border-color:rgba(246,226,122,.6);box-shadow:0 0 18px rgba(212,175,55,.15)}
+.prize-tile .p small{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.prize-tile .p .amt{margin-top:6px;font-family:'Barlow Condensed';font-weight:900;font-size:24px}
+.prize-tile .p input{margin-top:6px;width:100%;height:34px;border-radius:9px;background:#15151a;border:1px solid var(--line-soft);text-align:center;font-weight:700;outline:0}
+.toggle{width:40px;height:22px;border-radius:12px;background:#2a2a30;border:0;position:relative;cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#bdb8a5;transition:.2s}
+.toggle.on{background:var(--gold-grad)}
+.toggle.on::after{left:21px;background:#15110a}
+.cb{width:17px;height:17px;accent-color:#d4af37;cursor:pointer}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line-soft);border-radius:14px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50}
+.modal[hidden]{display:none}
+.modal-box{width:min(720px,92vw);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#1a1a1f,#101013);border:1px solid rgba(246,226,122,.45);border-radius:18px;box-shadow:0 0 0 1px rgba(246,226,122,.1),0 0 50px rgba(212,175,55,.18),0 30px 80px rgba(0,0,0,.7);padding:20px 22px}
+.modal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-h h2{font-family:'Barlow Condensed';font-weight:900;font-size:26px;text-transform:uppercase}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.x{width:34px;height:34px;border-radius:10px;background:var(--panel-3);border:1px solid var(--line-soft);cursor:pointer;font-size:16px}
+.toast{position:fixed;right:26px;bottom:26px;background:var(--panel-3);border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-weight:600;font-size:13px;box-shadow:0 14px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:60}
+.toast.show{opacity:1;transform:none}
+.notif{display:flex;gap:12px;padding:12px;border-radius:13px;background:#0c0c0e;border:1px solid var(--line-soft)}
+.notif .bell{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#f6e27a,#8a6a1f);display:grid;place-items:center;color:#15110a;font-weight:900;flex:none}
+.notif b{display:block;font-size:13px}
+.notif p{font-size:12px;color:#c9c4b1;margin-top:3px;line-height:1.45}
+.notif small{font-size:11px;color:var(--muted)}
+.preview-phone{border-radius:16px;background:#0c0c0e;border:1px solid var(--line);padding:12px}
+.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.check-list{max-height:260px;overflow:auto;border:1px solid var(--line-soft);border-radius:12px;background:#0c0c0e}
+.check-list .r{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line-soft);font-size:13px}
+.check-list .r:last-child{border-bottom:0}
+.check-list .r small{color:var(--muted);margin-left:auto}
+.perm td{text-align:center}
+.perm td:first-child{text-align:left}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+</style>
+  
+  
+  
+ </head>
+ <body>
+  <div class="app">
+   <aside class="side">
+    <div class="brand">
+     <svg viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6e27a" /><stop offset=".5" stop-color="#d4af37" /><stop offset="1" stop-color="#8a6a1f" />
+       </linearGradient>
+      </defs>
+      <path d="M20 3 L36 12 V28 L20 37 L4 28 V12 Z" fill="#17171a" stroke="url(#g)" stroke-width="1.6" /> <path d="M8 19 Q20 8 32 19 Q20 30 8 19 Z" fill="none" stroke="url(#g)" stroke-width="1.8" /> <circle cx="20" cy="19" r="4.2" fill="url(#g)" /> <path d="M20 4.5 L23.5 10 H16.5 Z" fill="url(#g)" />
+     </svg>
+     <div class="w">
+      TRINETRA<small>ESPORTS</small>
+     </div>
+    </div>
+    <div class="grp">Dashboard</div>
+    <button class="nav" data-route="overview"><span class="ic">◈</span>Overview</button> <button class="nav" data-route="pnl"><span class="ic">₹</span>Profit &amp; Loss</button> <button class="nav" data-route="analytics"><span class="ic">▲</span>Analytics</button>
+    <div class="grp">Tournaments</div>
+    <button class="nav" data-route="add"><span class="ic">＋</span>Add Tournament</button> <button class="nav" data-route="release"><span class="ic">⚿</span>Release Room</button> <button class="nav" data-route="tmanage"><span class="ic">⚑</span>Tournament Management</button> <button class="nav" data-route="results"><span class="ic">✎</span>Result Management</button>
+    <div class="grp">Players</div>
+    <button class="nav" data-route="players"><span class="ic">◉</span>Player Management</button> <button class="nav" data-route="requests"><span class="ic">⇄</span>Request Management</button> <button class="nav" data-route="notify"><span class="ic">✉</span>Send Notification</button> <button class="nav" data-route="rewards"><span class="ic">★</span>Rewards Management</button> <button class="nav" data-route="team"><span class="ic">⚇</span>Team Finder</button>
+    <div class="grp">System</div>
+    <button class="nav" data-route="social"><span class="ic">⌁</span>Social Media Settings</button> <button class="nav" data-route="settings"><span class="ic">⚙</span>Admin Settings</button>
+    <div class="side-foot">
+     <b>● Firebase</b>
+     <br>
+     India (IST)
+    </div>
+   </aside>
+   <div class="main">
+    <header class="top">
+     <div class="crumb">
+      <div class="k" id="crumbK">Dashboard</div>
+      <div class="t" id="crumbT">Overview</div>
+     </div>
+     <label class="search"><span class="muted">⌕</span><input id="globalSearch" placeholder="Search players, UID, tournaments…"><kbd>⌘K</kbd></label> <button class="ibtn" id="bellBtn" aria-label="Notifications">🔔</button>
+     <div class="admin">
+      <div class="av">
+       <div>KL</div>
+      </div>
+      <div>
+       <b>Krishn Lodhi</b><small>Owner · Super Admin</small>
+      </div>
+     </div>
+    </header>
+    <main class="content" id="view"></main>
+   </div>
+  </div>
+  <div class="modal" id="modal" hidden>
+   <div class="modal-box" id="modalBox"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+/* ---------- data (simulated) ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const num = n => Math.round(n).toLocaleString('en-IN');
+const initials = s => s.split(/[\s_.]+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const av = s => `<span class="av-s"><div>${initials(s)}</div></span>`;
+
+const PLAYERS = [
+  {uid:'834210559', ign:'NightHawk_IN', mobile:'+91 98•••• 4102', state:'Madhya Pradesh', joined:14, bookings:6, status:'active', wallet:1240},
+  {uid:'771904318', ign:'Rudra_X', mobile:'+91 77•••• 9021', state:'Uttar Pradesh', joined:9, bookings:4, status:'active', wallet:380},
+  {uid:'660128774', ign:'ShadowFox07', mobile:'+91 90•••• 3318', state:'Maharashtra', joined:22, bookings:11, status:'active', wallet:2210},
+  {uid:'509447021', ign:'Bolt_Kunal', mobile:'+91 63•••• 7745', state:'Bihar', joined:3, bookings:2, status:'blocked', wallet:0},
+  {uid:'918036442', ign:'Zenith.Ankit', mobile:'+91 88•••• 1206', state:'Rajasthan', joined:17, bookings:8, status:'active', wallet:655},
+  {uid:'402758913', ign:'PhoenixRaj', mobile:'+91 70•••• 5589', state:'Delhi', joined:11, bookings:5, status:'active', wallet:90},
+  {uid:'287619034', ign:'VortexMP', mobile:'+91 99•••• 6620', state:'Madhya Pradesh', joined:8, bookings:3, status:'active', wallet:420},
+  {uid:'615903287', ign:'StormCobra', mobile:'+91 96•••• 2281', state:'Karnataka', joined:19, bookings:9, status:'active', wallet:1010}
+];
+
+let TOURNEYS = [
+  {id:1, name:'Squad Blitz Cup', type:'Paid', game:'Squad', fee:50, prize:10000, date:'2026-12-27', time:'20:30', slots:100, filled:68, status:'Live', banner:'Squad'},
+  {id:2, name:'Solo Sprint Series', type:'Paid', game:'Lone Wolf', fee:20, prize:2500, date:'2026-12-27', time:'21:00', slots:50, filled:31, status:'Live', banner:'Lone Wolf'},
+  {id:3, name:'Duo Clash League', type:'Paid', game:'Duo', fee:30, prize:5000, date:'2026-12-28', time:'19:00', slots:32, filled:14, status:'Upcoming', banner:'Duo'},
+  {id:4, name:'Night Arena Showdown', type:'Free', game:'Custom', fee:0, prize:1000, date:'2026-12-29', time:'21:00', slots:24, filled:12, status:'Upcoming', banner:'Custom'},
+  {id:5, name:'Trinetra Grand Championship', type:'Paid', game:'Squad', fee:100, prize:50000, date:'2026-12-31', time:'18:00', slots:100, filled:76, status:'Upcoming', banner:'Squad'},
+  {id:6, name:'Weekend Duo Cup', type:'Paid', game:'Duo', fee:40, prize:8000, date:'2026-12-22', time:'19:30', slots:32, filled:32, status:'Completed', banner:'Duo'},
+  {id:7, name:'CS Practice Room', type:'Practice', game:'CS', fee:0, prize:0, date:'2026-12-26', time:'17:00', slots:20, filled:18, status:'Completed', banner:'CS'}
+];
+const PERIOD = {
+  overview: {today:{reg:48,logins:3240,active:812,bookings:126,full:4,days:1}, '7d':{reg:312,logins:21480,active:5260,bookings:840,full:11,days:7}, '1m':{reg:1180,logins:86400,active:6310,bookings:3320,full:29,days:30}, all:{reg:18420,logins:412000,active:7340,bookings:14980,full:96,days:0}},
+};
+const CATS = {today:['00','03','06','09','12','15','18','21'], '7d':['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], '1m':['W1','W2','W3','W4'], all:['Jul','Aug','Sep','Oct','Nov','Dec']};
+const wobble = (n,seed) => Array.from({length:n},(_,i)=>Math.round(60+40*Math.abs(Math.sin(i*1.7+seed))+i*3+(i%3)*9));
+
+const RANGE_LBL = {today:'Today','7d':'7 Days','1m':'1 Month',all:'All Time'};
+const STATE = {ovRange:'7d', pnlRange:'7d', tTab:'all', reqTab:'add', tmTab:'all', ntTarget:'all', anTab:'daily', teamTab:'groups', rwTab:'daily', settingsTab:'roles', results:null, history:[{t:'Squad Blitz Cup starts in 10 min', who:'All players', when:'Today, 20:20'},{t:'Room published for Solo Sprint Series', who:'Joined players', when:'Today, 18:45'}], rooms:{}, reqs:null, selPlayers:new Set(['NightHawk_IN']), perms:null, social:{YouTube:'https://youtube.com/@trinetraesports', Instagram:'https://instagram.com/trinetra.esports', Discord:'https://discord.gg/trinetra', WhatsApp:'https://chat.whatsapp.com/trinetra'}};
+
+/* ---------- ui helpers ---------- */
+function seg(opts, active, act){ return `<div class="seg">${opts.map(([k,l])=>`<button class="${k===active?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</div>`; }
+function kpi(label, val, delta, icon, acc, sub){ return `<div class="kpi" style="--acc:${acc}"><div class="l"><i>${icon}</i>${label}</div><div class="v">${val}</div><div class="d">${delta||''} ${sub?`<span class="muted">${sub}</span>`:''}</div></div>`; }
+function card(title, body, opts={}){ return `<section class="card ${opts.glow?'glow':''}" style="${opts.style||''}"><div class="card-h"><h3><i></i>${title}</h3><div class="row">${opts.right||''}</div></div>${body}</section>`; }
+function statusBadge(s){ const m={Live:'b-live',Upcoming:'b-up',Completed:'b-done'}; return `<span class="badge ${m[s]||'b-done'}">${s}</span>`; }
+function typeBadge(t){ return `<span class="badge b-type-${t.toLowerCase()}">${t}</span>`; }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),2400); }
+function openModal(title, body, foot){ $('#modalBox').innerHTML = `<div class="modal-h"><h2>${title}</h2><button class="x" data-act="closeModal">✕</button></div>${body}${foot?`<div class="modal-f">${foot}</div>`:''}`; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+const pct = (a,b)=>Math.min(100,Math.round(a/b*100));
+function fillBar(v,t){ const p=pct(v,t); return `<div class="row" style="gap:10px"><div class="bar ${p>=100?'red':''}" style="flex:1"><i style="width:${p}%"></i></div><span class="small muted" style="min-width:52px;text-align:right">${v}/${t}</span></div>`; }
+
+/* ---------- charts registry ---------- */
+let charts = [];
+function mkChart(id, cfg){ const el=document.getElementById(id); if(!el || !window.Chart) return; const c=new Chart(el, cfg); charts.push(c); }
+const chartBase = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{backgroundColor:'#15151a',borderColor:'rgba(246,226,122,.4)',borderWidth:1,titleColor:'#f6e27a',bodyColor:'#f7f1de',padding:10}}, scales:{x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#9a9686',font:{size:11}}}, y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#9a9686',font:{size:11}}}} };
+const gradFill = (ctx,a,b) => { const g=ctx.createLinearGradient(0,0,0,260); g.addColorStop(0,a); g.addColorStop(1,b); return g; };
+
+/* ---------- views ---------- */
+const VIEWS = {};
+
+VIEWS.overview = () => {
+  const r = PERIOD.overview[STATE.ovRange];
+  const live = TOURNEYS.filter(t=>t.status==='Live').length, up = TOURNEYS.filter(t=>t.status==='Upcoming').length, done = TOURNEYS.filter(t=>t.status==='Completed').length;
+  const full = TOURNEYS.filter(t=>t.filled>=t.slots).length;
+  return `
+  <div class="pagehead"><div><h1>Overview <span class="gold-text">dashboard</span></h1><p>Live snapshot of players, tournaments and bookings across Trinetra Esports.</p></div>
+    <div class="row">${seg(Object.entries(RANGE_LBL),STATE.ovRange,'ovRange')}</div></div>
+  <div class="grid g-kpi">
+    ${kpi('Total players','18,420','<b>▲ 2.4%</b>','◉','#d4af37','vs last week')}
+    ${kpi('Daily login',num({today:3240,'7d':3068,'1m':2880,all:2490}[STATE.ovRange]),'<b>▲ 8.1%</b>','⏻','#22d3c5',STATE.ovRange==='today'?'logins today':'average per day')}
+    ${kpi('Active players',num(r.active),'<b>▲ 5.6%</b>','⚡','#3ddc84','in period')}
+    ${kpi('New registrations',num(r.reg),'<b>▲ 12%</b>','＋','#8b5cf6','in period')}
+    ${kpi('Total tournaments','764','<b>+3</b>','⚑','#d4af37','all time')}
+  </div>
+  <div class="grid g-kpi" style="margin-top:14px">
+    ${kpi('Upcoming tournaments',up,'','⏱','#3ddc84','next 5 days')}
+    ${kpi('Live tournaments',live,'<b>● on now</b>','●','#ff4d5e','right now')}
+    ${kpi('Completed tournaments','742','','✓','#b9b4a2','all time')}
+    ${kpi('Booking requests',num(r.bookings),'<b class="down">▼ 3%</b>','⇄','#ffb020','in period')}
+    ${kpi('Full slots',r.full,'','▦','#f6e27a','tournaments filled in period')}
+  </div>
+  <div class="grid g-2" style="margin-top:14px">
+    ${card('Player activity', `<div class="legend" style="margin-bottom:8px"><span><i style="background:#f6e27a"></i>Active players</span><span><i style="background:#22d3c5"></i>New registrations</span></div><div class="chartbox tall"><canvas id="cPlayers"></canvas></div>`, {right: seg([['today','Today'],['7d','7 Days'],['1m','1 Month'],['all','All Time']],STATE.ovRange,'ovRange')})}
+    ${card('Upcoming &amp; live tournaments', `<div class="list">${TOURNEYS.filter(t=>t.status!=='Completed').slice(0,5).map(t=>`<div class="li"><div class="ico" style="--acc:${t.status==='Live'?'#ff4d5e':'#3ddc84'}">${t.status==='Live'?'●':'⏱'}</div><div class="grow"><b>${t.name}</b><small>${t.game} · ${t.date} · ${t.time}</small></div><div style="width:150px">${fillBar(t.filled,t.slots)}</div></div>`).join('')}</div>`, {glow:true})}
+  </div>
+  <div class="grid g-3" style="margin-top:14px">
+    ${card('Tournament activity', `<div class="chartbox"><canvas id="cTourney"></canvas></div>`)}
+    ${card('Login statistics', `<div class="legend" style="margin-bottom:8px"><span><i style="background:#8b5cf6"></i>Logins</span><span><i style="background:#ffb020"></i>Bookings</span></div><div class="chartbox"><canvas id="cLogins"></canvas></div>`)}
+    ${card('Booking requests', `<div class="list">
+      <div class="li"><div class="ico" style="--acc:#ffb020">+</div><div class="grow"><b>NightHawk_IN</b><small>Add cash · UTR ••••7741</small></div><span class="amt">${inr(500)}</span></div>
+      <div class="li"><div class="ico" style="--acc:#3ddc84">↓</div><div class="grow"><b>ShadowFox07</b><small>Withdrawal · UPI</small></div><span class="amt">${inr(1200)}</span></div>
+      <div class="li"><div class="ico" style="--acc:#ffb020">+</div><div class="grow"><b>Zenith.Ankit</b><small>Add cash · pending proof</small></div><span class="amt">${inr(250)}</span></div>
+      <div class="li"><div class="ico" style="--acc:#ff4d5e">✕</div><div class="grow"><b>Bolt_Kunal</b><small>Rejected · blocked account</small></div><span class="amt muted">${inr(100)}</span></div>
+    </div>`)}
+  </div>
+  <div class="grid" style="margin-top:14px;grid-template-columns:1fr">
+    ${card('Recent tournaments', `<div class="tbl-wrap"><table><thead><tr><th>Tournament</th><th>Type</th><th>Mode</th><th>Date &amp; time</th><th>Entry</th><th>Prize pool</th><th>Slots</th><th>Status</th></tr></thead><tbody>
+    ${TOURNEYS.slice(0,5).map(t=>`<tr><td><b>${t.name}</b></td><td>${typeBadge(t.type)}</td><td>${t.game}</td><td>${t.date} <span class="muted">· ${t.time}</span></td><td>${t.fee?inr(t.fee):'Free'}</td><td class="amt" style="font-size:16px">${t.prize?inr(t.prize):'—'}</td><td style="min-width:150px">${fillBar(t.filled,t.slots)}</td><td>${statusBadge(t.status)}</td></tr>`).join('')}
+    </tbody></table></div>`, {right:`<button class="btn sm" data-route="tmanage">View all</button>`})}
+  </div>`;
+};
+function chartsOverview(){
+  const cats = CATS[STATE.ovRange]; const n = cats.length;
+  mkChart('cPlayers', {type:'line', data:{labels:cats, datasets:[
+    {label:'Active', data:wobble(n,1).map(v=>v*(STATE.ovRange==='all'?8:1)), borderColor:'#f6e27a', backgroundColor:(c)=>gradFill(c.chart.ctx,'rgba(246,226,122,.35)','rgba(246,226,122,0)'), fill:true, tension:.4, pointRadius:0, borderWidth:2.5},
+    {label:'New', data:wobble(n,3).map(v=>v*0.35), borderColor:'#22d3c5', tension:.4, pointRadius:0, borderWidth:2}]}, options:chartBase});
+  mkChart('cTourney', {type:'bar', data:{labels:['Live','Upcoming','Completed','Full'], datasets:[{data:[TOURNEYS.filter(t=>t.status==='Live').length,TOURNEYS.filter(t=>t.status==='Upcoming').length,742,TOURNEYS.filter(t=>t.filled>=t.slots).length], backgroundColor:['rgba(255,77,94,.85)','rgba(61,220,132,.8)','rgba(154,150,134,.6)','rgba(246,226,122,.9)'], borderRadius:8, maxBarThickness:42}]}, options:{...chartBase, scales:{...chartBase.scales, y:{...chartBase.scales.y, beginAtZero:true}}}});
+  mkChart('cLogins', {type:'line', data:{labels:cats, datasets:[
+    {label:'Logins', data:wobble(n,5), borderColor:'#8b5cf6', backgroundColor:(c)=>gradFill(c.chart.ctx,'rgba(139,92,246,.3)','rgba(139,92,246,0)'), fill:true, tension:.35, pointRadius:0, borderWidth:2.4},
+    {label:'Bookings', data:wobble(n,7).map(v=>v*0.4), borderColor:'#ffb020', tension:.35, pointRadius:0, borderWidth:2}]}, options:chartBase});
+}
+
+VIEWS.pnl = () => {
+  const m = {today:1, yesterday:0.9, '7d':7, '1m':30, all:240}[STATE.pnlRange] || 7;
+  const rev = 184000*m/7*1, exp = 96000*m/7, rew = 21500*m/7, ref = 4200*m/7, net = rev-exp-rew-ref;
+  const ranges = [['today','Today'],['yesterday','Yesterday'],['7d','7 Days'],['1m','1 Month'],['all','All Time']];
+  return `
+  <div class="pagehead"><div><h1>Profit <span class="gold-text">&amp; loss</span></h1><p>Revenue, costs and payouts for the selected period. <span class="demo-tag" style="margin-left:6px">DEMO</span></p></div>
+    <div class="row"><span class="demo-tag">DEMO · simulated data</span>${seg(ranges,STATE.pnlRange,'pnlRange')}</div></div>
+  <div class="grid g-kpi">
+    ${kpi('Revenue', inr(rev), '<b>▲ 11%</b>','₹','#3ddc84','entry fees + top-ups')}
+    ${kpi('Expenses', inr(exp), '<b class="down">▲ 4%</b>','⊖','#ff4d5e','hosting, ops, team')}
+    ${kpi('Rewards paid', inr(rew), '','★','#8b5cf6','daily + referral')}
+    ${kpi('Refunds', inr(ref), '','↺','#ffb020','cancelled slots')}
+    ${kpi('Net profit', (net>=0?'':'-')+inr(Math.abs(net)), net>=0?'<b>▲ profit</b>':'<b class="down">▼ loss</b>', '＝', net>=0?'#f6e27a':'#ff4d5e','after all costs')}
+  </div>
+  <div class="grid g-2" style="margin-top:14px">
+    ${card('Revenue vs expenses · DEMO', `<div class="legend" style="margin-bottom:8px"><span><i style="background:#3ddc84"></i>Revenue</span><span><i style="background:#ff4d5e"></i>Expenses</span><span><i style="background:#f6e27a"></i>Net</span></div><div class="chartbox tall"><canvas id="cPnl"></canvas></div>`, {glow:true})}
+    ${card('Financial summary · DEMO', `
+      <div class="stat-row"><span>Revenue</span><b style="color:#3ddc84">${inr(rev)}</b></div>
+      <div class="stat-row"><span>Expenses</span><b style="color:#ff7a86">− ${inr(exp)}</b></div>
+      <div class="stat-row"><span>Rewards</span><b style="color:#b59cff">− ${inr(rew)}</b></div>
+      <div class="stat-row"><span>Refunds</span><b style="color:#ffb020">− ${inr(ref)}</b></div>
+      <div class="stat-row" style="border-top:1px solid rgba(246,226,122,.35);margin-top:6px;padding-top:14px"><span><b style="font-family:Inter;font-size:13px">Net ${net>=0?'profit':'loss'}</b></span><b class="gold-text" style="font-size:26px">${inr(net)}</b></div>`)}
+  </div>
+  <div class="grid g-half" style="margin-top:14px">
+    ${card('Tournament summary · DEMO', `<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Count</th><th>Collected</th><th>Prize paid</th></tr></thead><tbody>
+      <tr><td>${typeBadge('Paid')}</td><td>${Math.round(38*m/7)}</td><td>${inr(rev*0.82)}</td><td>${inr(rew*0.7)}</td></tr>
+      <tr><td>${typeBadge('Free')}</td><td>${Math.round(9*m/7)}</td><td>₹0</td><td>${inr(rew*0.2)}</td></tr>
+      <tr><td>${typeBadge('Practice')}</td><td>${Math.round(14*m/7)}</td><td>₹0</td><td>₹0</td></tr></tbody></table></div>`)}
+    ${card('Referral summary · DEMO', `
+      <div class="stat-row"><span>Referrals joined</span><b>${num(612*m/7)}</b></div>
+      <div class="stat-row"><span>Bonus paid (₹50 each)</span><b>${inr(30600*m/7)}</b></div>
+      <div class="stat-row"><span>Top referrer this period</span><b style="font-size:15px">StormCobra · 38</b></div>
+      <div class="stat-row"><span>Conversion rate</span><b>41%</b></div>`)}
+  </div>`;
+};
+function chartsPnl(){
+  const cats = STATE.pnlRange==='today'||STATE.pnlRange==='yesterday' ? ['00','04','08','12','16','20'] : STATE.pnlRange==='7d'? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['W1','W2','W3','W4'];
+  const rv = wobble(cats.length,2).map(v=>v*1000), ex = wobble(cats.length,4).map(v=>v*540);
+  mkChart('cPnl', {type:'bar', data:{labels:cats, datasets:[
+    {label:'Revenue', data:rv, backgroundColor:'rgba(61,220,132,.75)', borderRadius:6, maxBarThickness:28},
+    {label:'Expenses', data:ex, backgroundColor:'rgba(255,77,94,.75)', borderRadius:6, maxBarThickness:28},
+    {type:'line', label:'Net', data:rv.map((v,i)=>v-ex[i]), borderColor:'#f6e27a', backgroundColor:'#f6e27a', tension:.35, pointRadius:3, borderWidth:2.5}]}, options:{...chartBase, plugins:{...chartBase.plugins, legend:{display:false}}}});
+}
+
+VIEWS.add = () => {
+  const t = STATE.addType || 'Paid', g = STATE.addGame || 'Squad';
+  const games = ['Solo','Duo','Squad','CS','Custom','Lone Wolf'];
+  const isPaid=t==='Paid', isFree=t==='Free';
+  return `
+  <div class="pagehead"><div><h1>Add <span class="gold-text">tournament</span></h1><p>Create a new match. Fields change with the tournament type.</p></div>
+    <div class="row"><button class="btn" data-act="resetAdd">Reset</button><button class="btn gold" data-act="saveTourney">Publish tournament</button></div></div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h"><h3><i></i>1 · Tournament type</h3></div>
+      <div class="row" style="gap:10px;align-items:stretch">
+        ${[['Paid','Entry fee + prize pool','Players pay to join'],['Free','No entry fee','Optional prize pool'],['Practice','No entry, no prize','Scrims and warm-ups']].map(([k,a,b])=>`<div class="radio-card ${t===k?'on':''}" data-act="addType" data-v="${k}"><span class="dot"></span><div><b>${k}</b><small>${a}<br>${b}</small></div></div>`).join('')}
+      </div>
+      <div class="card-h" style="margin-top:18px"><h3><i></i>2 · Game type</h3></div>
+      <div class="chips">${games.map(x=>`<button class="chip ${g===x?'on':''}" data-act="addGame" data-v="${x}">${x}</button>`).join('')}</div>
+
+      <div class="card-h" style="margin-top:18px"><h3><i></i>3 · Money</h3></div>
+      <div class="formgrid">
+        <div class="field"><label>Entry fee (₹)</label><input class="input" id="fFee" value="${isPaid?'50':'0'}" ${isPaid?'':'disabled'} style="${isPaid?'':'opacity:.5'}"></div>
+        <div class="field"><label>Prize pool (₹)</label><input class="input" id="fPrize" value="${isPaid?'10000':(isFree?'1000':'0')}" ${t==='Practice'?'disabled':''} style="${t==='Practice'?'opacity:.5':''}"></div>
+      </div>
+      <p class="small muted" style="margin-top:8px">${isPaid?'Paid: entry fee and prize pool are both required.':isFree?'Free: no entry fee. Prize pool is optional.':'Practice: no entry fee and no prize pool.'}</p>
+
+      <div class="card-h" style="margin-top:18px"><h3><i></i>4 · Tournament details</h3></div>
+      <div class="formgrid">
+        <div class="field span2"><label>Tournament name</label><input class="input" id="fName" placeholder="Tournament ka naam"></div>
+        <div class="field"><label>Date</label><input class="input" type="date" id="fDate" value="2026-12-28"></div>
+        <div class="field"><label>Time</label><input class="input" type="time" id="fTime" value="20:30"></div>
+        <div class="field"><label>Slots</label><select class="select" id="fSlots"><option>24</option><option selected>48</option><option>50</option><option>100</option></select></div>
+        <div class="field"><label>Banner</label><div class="uploader"><div><b>Upload banner</b>1600 × 600 · PNG or JPG</div></div></div>
+        <div class="field span2"><label>Rules</label><textarea class="textarea" id="fRules">No teaming between squads. Max 2 emulator-free accounts. Room ID and password are released 10 minutes before start.</textarea></div>
+      </div>
+
+      <div class="card-h" style="margin-top:18px"><h3><i></i>5 · Prize distribution</h3></div>
+      <div class="prize-tile" id="prizeTiles">
+        <div class="p first"><small>First prize</small><div class="amt">${isPaid||isFree?'₹5,000':'—'}</div><input value="5000" ${t==='Practice'?'disabled':''} id="pz1"></div>
+        <div class="p"><small>Second prize</small><div class="amt">₹3,000</div><input value="3000" ${t==='Practice'?'disabled':''} id="pz2"></div>
+        <div class="p"><small>Third prize</small><div class="amt">₹2,000</div><input value="2000" ${t==='Practice'?'disabled':''} id="pz3"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label>Gifts (optional)</label><input class="input" value="Gaming headset for the winning squad, skins voucher for 2nd and 3rd"></div>
+    </div>
+
+    <div class="grid" style="align-content:start">
+      ${card('Live preview', `
+        <div class="banner-prev" style="height:200px"><div class="t" id="pvName">Squad Blitz Cup</div><div class="s" id="pvSub">${g.toUpperCase()} · ${t.toUpperCase()}</div></div>
+        <div class="stat-row" style="margin-top:12px"><span class="muted">Entry</span><b id="pvFee">${isPaid?'₹50':'Free'}</b></div>
+        <div class="stat-row"><span class="muted">Prize pool</span><b id="pvPrize" style="color:#f6e27a">${t==='Practice'?'None':'₹10,000'}</b></div>
+        <div class="stat-row"><span class="muted">Slots</span><b>0 / 48</b></div>
+        <div class="stat-row"><span class="muted">Starts</span><b id="pvWhen" style="font-size:15px">28 Dec 2026 · 8:30 PM</b></div>`, {glow:true})}
+      ${card('Checklist', `<div class="list">
+        <div class="li"><div class="ico" style="--acc:#3ddc84">✓</div><div class="grow"><b>Name and date set</b><small>Shown on player match list</small></div></div>
+        <div class="li"><div class="ico" style="--acc:${isPaid?'#3ddc84':'#ffb020'}">${isPaid?'✓':'!'}</div><div class="grow"><b>Money fields</b><small>${isPaid?'Entry fee and prize pool entered':'Matches the selected type'}</small></div></div>
+        <div class="li"><div class="ico" style="--acc:#ffb020">!</div><div class="grow"><b>Banner</b><small>Add a banner before publishing</small></div></div>
+      </div>`)}
+    </div>
+  </div>`;
+};
+
+VIEWS.release = () => {
+  const ups = TOURNEYS.filter(t=>t.status!=='Completed').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const sel = ups.find(t=>t.id===STATE.relSel) || ups[0];
+  const room = STATE.rooms[sel.id] || {id:'', pw:'', published:false, updated:false};
+  return `
+  <div class="pagehead"><div><h1>Release <span class="gold-text">room</span></h1><p>Publish the Room ID and password to joined players, nearest match first.</p></div></div>
+  <div class="split">
+    <div class="card">
+      <div class="card-h"><h3><i></i>Upcoming tournaments · nearest first</h3></div>
+      <div class="list">
+        ${ups.map(t=>`<div class="li" style="cursor:pointer;padding:12px;border-radius:12px;${t.id===sel.id?'background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.02));border:1px solid rgba(246,226,122,.4);':''}" data-act="relPick" data-v="${t.id}">
+          <div class="ico" style="--acc:${t.status==='Live'?'#ff4d5e':'#3ddc84'}">${t.status==='Live'?'●':'⏱'}</div>
+          <div class="grow"><b>${t.name}</b><small>${t.game} · ${t.date} · ${t.time} · ${t.filled}/${t.slots} joined</small></div>
+          ${statusBadge(t.status)}
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card glow">
+      <div class="card-h"><h3><i></i>${sel.name}</h3>${room.published?`<span class="badge ${room.updated?'b-gold':'b-ok'}">${room.updated?'Updated · re-published':'Published'}</span>`:'<span class="badge b-pend">Not published</span>'}</div>
+      <div class="formgrid">
+        <div class="field"><label>Room ID</label><input class="input mono" id="rId" value="${room.id||''}" placeholder="e.g. 48291037"></div>
+        <div class="field"><label>Room password</label><input class="input mono" id="rPw" value="${room.pw||''}" placeholder="e.g. TRN27"></div>
+        <div class="field span2"><label>Joined players to notify</label><div class="small muted">${sel.filled} players joined · ${sel.status==='Live'?'match is live':'starts '+sel.date+' at '+sel.time}</div></div>
+      </div>
+      <div class="row" style="margin-top:16px;gap:10px">
+        <button class="btn" data-act="roomEdit">✎ Edit ID &amp; password</button>
+        ${room.published ? `<button class="btn gold" data-act="roomRepublish">↻ Re-publish updated room</button>` : `<button class="btn gold" data-act="roomPublish">Publish room</button>`}
+        <button class="btn" data-act="roomNotify" ${room.published?'':'disabled style="opacity:.45"'}>✉ Send update notification</button>
+      </div>
+      <div class="card" style="margin-top:16px;padding:14px;background:#0c0c0e">
+        <div class="card-h"><h3>Player view preview</h3><span class="small muted">What joined players see</span></div>
+        <div class="notif"><div class="bell">★</div><div><b>${sel.name} · room ready</b><p>Room ID: <span class="mono">${room.id||'—'}</span> · Password: <span class="mono">${room.pw||'—'}</span>${room.updated?'<br><span style="color:var(--gold-hi)">Updated room details, please rejoin with the new ID.</span>':''}</p><small>Published just now</small></div></div>
+      </div>
+    </div>
+  </div>`;
+};
+
+VIEWS.requests = () => {
+  const tab = STATE.reqTab;
+  const add = [
+    {p:'NightHawk_IN', uid:'834210559', amt:500, utr:'UTR 4471 0823 7741', st:'Pending', when:'Today 10:14', proof:true},
+    {p:'Zenith.Ankit', uid:'918036442', amt:250, utr:'UTR 4471 0823 5520', st:'Pending', when:'Today 09:40', proof:true},
+    {p:'StormCobra', uid:'615903287', amt:1000, utr:'UTR 4470 9911 0032', st:'Approved', when:'Yesterday 21:03', proof:true},
+    {p:'Bolt_Kunal', uid:'509447021', amt:100, utr:'—', st:'Rejected', when:'Yesterday 18:22', proof:false},
+  ];
+  const wd = [
+    {p:'ShadowFox07', uid:'660128774', amt:1200, method:'UPI · shadow@upi', st:'Pending', when:'Today 08:02', proof:false},
+    {p:'VortexMP', uid:'287619034', amt:420, method:'UPI · vortex@upi', st:'Approved', when:'Yesterday 17:40', proof:false},
+    {p:'Rudra_X', uid:'771904318', amt:380, method:'Bank ••7721', st:'Pending', when:'Today 07:11', proof:false},
+  ];
+  const rows = tab==='add' ? add : wd;
+  const stB = s => `<span class="badge ${s==='Pending'?'b-pend':s==='Approved'?'b-ok':'b-bad'}">${s}</span>`;
+  return `
+  <div class="pagehead"><div><h1>Request <span class="gold-text">management</span></h1><p>Review wallet top-ups and withdrawals. Money movements are simulated in this build.</p></div><span class="demo-tag">DEMO MODE · financial workflow</span></div>
+  <div class="grid g-kpi" style="grid-template-columns:repeat(4,1fr)">
+    ${kpi('Pending add cash','2','','＋','#ffb020','awaiting proof check')}
+    ${kpi('Pending withdrawals','2','','↓','#ff4d5e','awaiting payout')}
+    ${kpi('Approved today',inr(1500),'','✓','#3ddc84','add cash + withdrawal')}
+    ${kpi('Rejected today','1','','✕','#b9b4a2','this week')}
+  </div>
+  <div class="tabs" style="margin-top:14px"><button class="${tab==='add'?'on':''}" data-act="reqTab" data-v="add">Add cash requests <span class="n">2</span></button><button class="${tab==='wd'?'on':''}" data-act="reqTab" data-v="wd">Withdrawal requests <span class="n">2</span></button></div>
+  <section class="card">
+    <div class="tbl-wrap"><table><thead><tr><th>Player</th><th>UID</th><th>Amount</th>${tab==='add'?'<th>Proof</th><th>UTR / reference</th>':'<th>Payout method</th>'}<th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr><td><div class="who">${av(r.p)}<div><b>${r.p}</b></div></div></td><td class="mono">${r.uid}</td><td class="amt" style="font-size:17px">${inr(r.amt)}</td>
+      ${tab==='add'?`<td>${r.proof?`<div class="proof" data-act="viewProof" data-v="${i}"><span>PROOF</span></div>`:'<span class="muted small">Not needed</span>'}</td><td class="mono small">${r.utr}</td>`:`<td>${r.method}</td>`}
+      <td class="muted small">${r.when}</td><td>${stB(r.st)}</td>
+      <td>${r.st==='Pending'?`<div class="row" style="gap:6px"><button class="btn sm gold" data-act="reqReview" data-v="${tab}:${i}">Review</button></div>`:`<button class="btn sm ghost" data-act="reqReview" data-v="${tab}:${i}">History</button>`}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>
+  <div class="grid g-2" style="margin-top:14px">
+    ${card('Review history', `<div class="list">
+      <div class="li"><div class="ico" style="--acc:#3ddc84">✓</div><div class="grow"><b>Approved · StormCobra add cash ${inr(1000)}</b><small>Proof checked by Payment Manager · Yesterday 21:03</small></div></div>
+      <div class="li"><div class="ico" style="--acc:#ff4d5e">✕</div><div class="grow"><b>Rejected · Bolt_Kunal add cash ${inr(100)}</b><small>Account blocked · Yesterday 18:22</small></div></div>
+      <div class="li"><div class="ico" style="--acc:#3ddc84">✓</div><div class="grow"><b>Paid out · VortexMP ${inr(420)}</b><small>UPI · Yesterday 17:40</small></div></div></div>`)}
+    ${card('Payment guardrails', `<div class="stat-row"><span>Auto-approve under ₹200</span><button class="toggle" data-act="tog"></button></div>
+      <div class="stat-row"><span>Require proof for add cash</span><button class="toggle on" data-act="tog"></button></div>
+      <div class="stat-row"><span>Two-person approval above ₹5,000</span><button class="toggle on" data-act="tog"></button></div>`)}
+  </div>`;
+};
+
+VIEWS.tmanage = () => {
+  const tab = STATE.tmTab;
+  const filt = {all:()=>TOURNEYS, upcoming:()=>TOURNEYS.filter(t=>t.status==='Upcoming'), live:()=>TOURNEYS.filter(t=>t.status==='Live'), completed:()=>TOURNEYS.filter(t=>t.status==='Completed'), full:()=>TOURNEYS.filter(t=>t.filled>=t.slots)}[tab]();
+  const cnt = k => ({all:TOURNEYS.length, upcoming:TOURNEYS.filter(t=>t.status==='Upcoming').length, live:TOURNEYS.filter(t=>t.status==='Live').length, completed:TOURNEYS.filter(t=>t.status==='Completed').length, full:TOURNEYS.filter(t=>t.filled>=t.slots).length})[k];
+  const tabs=[['all','All tournaments'],['upcoming','Upcoming'],['live','Live'],['completed','Completed'],['full','Full slots']];
+  return `
+  <div class="pagehead"><div><h1>Tournament <span class="gold-text">management</span></h1><p>Edit, close or remove tournaments, and check who has joined.</p></div><button class="btn gold" data-route="add">＋ Add tournament</button></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="tmTab" data-v="${k}">${l}<span class="n">${cnt(k)}</span></button>`).join('')}</div>
+  <section class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap" style="border:0;border-radius:0"><table><thead><tr><th>Tournament</th><th>Type</th><th>Mode</th><th>Date &amp; time</th><th>Entry / prize</th><th>Slots</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${filt.length===0?'':''}${filt.map(t=>`<tr><td><b>${t.name}</b><span class="sub">#TRN-${1000+t.id}</span></td><td>${typeBadge(t.type)}</td><td>${t.game}</td><td>${t.date}<span class="sub">${t.time} IST</span></td><td>${t.fee?inr(t.fee):'Free'} <span class="muted">/</span> <span style="color:#f6e27a">${t.prize?inr(t.prize):'—'}</span></td><td style="min-width:150px">${fillBar(t.filled,t.slots)}</td><td>${statusBadge(t.status)}</td>
+    <td><div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap">
+      <button class="btn sm" data-act="tmPlayers" data-v="${t.id}">Players</button>
+      <button class="btn sm" data-act="tmBookings" data-v="${t.id}">Bookings</button>
+      <button class="btn sm" data-act="tmEdit" data-v="${t.id}">Edit</button>
+      <button class="btn sm" data-act="tmClose" data-v="${t.id}" ${t.status==='Completed'?'disabled style="opacity:.4"':''}>Close</button>
+      <button class="btn sm danger" data-act="tmDelete" data-v="${t.id}">Delete</button></div></td></tr>`).join('')}
+    </tbody></table></div>
+  </section>`;
+};
+
+VIEWS.results = () => {
+  const done = TOURNEYS.filter(t=>t.status==='Completed' || t.status==='Live');
+  const sel = done.find(t=>t.id===STATE.resSel) || done[0];
+  const rows = STATE.results && STATE.results.id===sel.id ? STATE.results.rows : [
+    {p:'ShadowFox07', pos:1, kills:18, pts:0, ver:false}, {p:'NightHawk_IN', pos:2, kills:14, pts:0, ver:false}, {p:'StormCobra', pos:3, kills:11, pts:0, ver:false}, {p:'Zenith.Ankit', pos:4, kills:7, pts:0, ver:false}];
+  rows.forEach(r=>{ r.pts = Math.max(0,(r.pos===1?12:r.pos===2?9:r.pos===3?7:r.pos===4?5:2)) + r.kills; });
+  const verified = rows.every(r=>r.ver);
+  return `
+  <div class="pagehead"><div><h1>Result <span class="gold-text">management</span></h1><p>Enter placements and kills, verify them, then update the season ranking.</p></div>
+    <div class="row"><select class="select" style="width:280px" id="resPick">${done.map(t=>`<option value="${t.id}" ${t.id===sel.id?'selected':''}>${t.name} · ${t.status}</option>`).join('')}</select></div></div>
+  <div class="grid g-kpi" style="grid-template-columns:repeat(4,1fr)">
+    ${kpi('Players','4 of '+sel.filled,'','◉','#d4af37','with results')}
+    ${kpi('Winner', rows[0].p,'','♛','#f6e27a','position 1')}
+    ${kpi('Total kills', rows.reduce((a,b)=>a+b.kills,0),'','✦','#ff4d5e','this match')}
+    ${kpi('Verified', verified?'Yes':'Not yet','','✓',verified?'#3ddc84':'#ffb020','before ranking update')}
+  </div>
+  <section class="card" style="margin-top:14px">
+    <div class="card-h"><h3><i></i>Player results · ${sel.name}</h3><div class="row"><button class="btn" data-act="resVerify">${verified?'✓ Verified':'Verify results'}</button><button class="btn gold" data-act="resRank" ${verified?'':'disabled style="opacity:.45"'}>Update rankings</button></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Position</th><th>Kills</th><th>Points</th><th>Verified</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr><td><div class="who">${av(r.p)}<b>${r.p}</b></div></td>
+      <td><input class="input" type="number" min="1" style="width:90px;height:34px" value="${r.pos}" data-res="${i}" data-f="pos"></td>
+      <td><input class="input" type="number" min="0" style="width:90px;height:34px" value="${r.kills}" data-res="${i}" data-f="kills"></td>
+      <td class="amt" style="font-size:18px;color:#f6e27a">${r.pts}</td>
+      <td>${r.ver?'<span class="badge b-ok">Verified</span>':'<span class="badge b-pend">Pending</span>'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="small muted" style="margin-top:10px">Points = placement points + kills. Edit position or kills and points recalculate.</p>
+  </section>`;
+};
+
+VIEWS.players = () => {
+  const q = (STATE.pSearch||'').toLowerCase();
+  const list = PLAYERS.filter(p=>!q || p.ign.toLowerCase().includes(q) || p.uid.includes(q));
+  return `
+  <div class="pagehead"><div><h1>Player <span class="gold-text">management</span></h1><p>${PLAYERS.length} players in this view. Search by in-game name or UID.</p></div>
+    <div class="row"><label class="search" style="width:320px;margin:0"><span class="muted">⌕</span><input id="pSearch" value="${STATE.pSearch||''}" placeholder="Search by name or UID"></label><button class="btn" data-act="exportPlayers">Export CSV</button></div></div>
+  <section class="card" style="padding:0;overflow:hidden">
+    <div class="tabs" style="margin:0;padding:0 16px;"><button class="on">All players <span class="n">${PLAYERS.length}</span></button><button>Blocked <span class="n">${PLAYERS.filter(p=>p.status==='blocked').length}</span></button></div>
+    <div class="tbl-wrap" style="border:0;border-radius:0"><table><thead><tr><th>Player</th><th>UID</th><th>In-game name</th><th>Mobile</th><th>State</th><th>Joined</th><th>Bookings</th><th>Wallet</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${list.map(p=>`<tr><td><div class="who">${av(p.ign)}<b>${p.ign}</b></div></td><td class="mono">${p.uid}</td><td>${p.ign}</td><td class="mono">${p.mobile}</td><td>${p.state}</td><td>${p.joined}</td><td>${p.bookings}</td><td>${inr(p.wallet)}</td>
+    <td>${p.status==='blocked'?'<span class="badge b-bad">Blocked</span>':'<span class="badge b-ok">Active</span>'}</td>
+    <td><div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap"><button class="btn sm" data-act="pProfile" data-v="${p.uid}">Profile</button><button class="btn sm ${p.status==='blocked'?'':'danger'}" data-act="pBlock" data-v="${p.uid}">${p.status==='blocked'?'Unblock':'Block'}</button></div></td></tr>`).join('') || '<tr><td colspan="10"><div class="empty">No player matches "'+(STATE.pSearch||'')+'".</div></td></tr>'}
+    </tbody></table></div>
+  </section>`;
+};
+
+VIEWS.notify = () => {
+  const t = STATE.ntTarget;
+  const targets = [['all','All players'],['selected','Selected players'],['search','Search players'],['participants','Tournament participants'],['joined','Players joined in a tournament'],['upcoming','Players with upcoming matches']];
+  const showTour = ['participants','joined'].includes(t);
+  const sel = STATE.selPlayers;
+  const title = STATE.ntTitle ?? 'Room is live in 10 minutes';
+  const msg = STATE.ntMsg ?? 'Squad Blitz Cup starts at 8:30 PM. Room ID and password are shared 10 minutes before the start. Good luck!';
+  return `
+  <div class="pagehead"><div><h1>Send <span class="gold-text">notification</span></h1><p>Target players, preview the message, then send.</p></div></div>
+  <div class="split">
+    <div class="grid" style="gap:14px">
+      <section class="card">
+        <div class="card-h"><h3><i></i>1 · Who receives it</h3></div>
+        <div class="chips">${targets.map(([k,l])=>`<button class="chip ${t===k?'on':''}" data-act="ntTarget" data-v="${k}">${l}</button>`).join('')}</div>
+        ${showTour?`<div class="field" style="margin-top:14px"><label>Select tournament</label><select class="select" id="ntTour">${TOURNEYS.filter(x=>x.status!=='Completed').map(x=>`<option>${x.name} · ${x.date}</option>`).join('')}</select></div>`:''}
+        ${t==='upcoming'?`<div class="small muted" style="margin-top:12px">Saare upcoming matches ke players.</div>`:''}
+        ${t==='all'?`<div class="small muted" style="margin-top:12px">Saare booked players ko jayega.</div>`:''}
+        ${['selected','search'].includes(t)?`
+        <div class="field" style="margin-top:14px"><label>Search player by name or UID</label><input class="input" id="ntSearch" placeholder="e.g. NightHawk or 834210559"></div>
+        <div class="check-list" style="margin-top:10px" id="ntList">${PLAYERS.filter(p=>!STATE.ntQ || p.ign.toLowerCase().includes(STATE.ntQ.toLowerCase())||p.uid.includes(STATE.ntQ)).map(p=>`<label class="r"><input type="checkbox" class="cb" data-act="ntPick" data-v="${p.uid}" ${sel.has(p.ign)?'checked':''}>${av(p.ign)}<b>${p.ign}</b><small class="mono">UID ${p.uid}</small></label>`).join('')}</div>
+        <div class="small muted" style="margin-top:8px">${sel.size} selected</div>`:''}
+      </section>
+      <section class="card">
+        <div class="card-h"><h3><i></i>2 · Message</h3></div>
+        <div class="formgrid">
+          <div class="field span2"><label>Notification title</label><input class="input" id="ntTitle" value="${title.replace(/"/g,'&quot;')}"></div>
+          <div class="field span2"><label>Message</label><textarea class="textarea" id="ntMsg">${msg}</textarea></div>
+          <div class="field span2"><label>Optional image</label><div class="uploader" style="height:96px"><div><b>Add an image</b>Optional · 1200 × 600</div></div></div>
+        </div>
+      </section>
+      <div class="row" style="justify-content:flex-end"><button class="btn" data-act="ntPreviewRefresh">Refresh preview</button><button class="btn gold" data-act="ntSend">Send notification</button></div>
+    </div>
+    <div class="grid" style="gap:14px;align-content:start">
+      <section class="card glow">
+        <div class="card-h"><h3><i></i>Preview before sending</h3><span class="small muted">As players see it</span></div>
+        <div class="preview-phone">
+          <div class="notif"><div class="bell">★</div><div style="flex:1"><div class="row" style="justify-content:space-between"><b>${title}</b><small>now</small></div><p>${msg}</p>
+          <div style="margin-top:10px;height:110px;border-radius:10px;background:linear-gradient(120deg,#1a1505,#2c2208 55%,#0c0a06);position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(246,226,122,.4),transparent 60%)"></div><div style="position:absolute;left:12px;bottom:10px;font-family:'Barlow Condensed';font-weight:900;font-size:20px;text-transform:uppercase">Trinetra Esports</div></div></div></div>
+        </div>
+        <div class="small muted" style="margin-top:10px">Recipients: <b style="color:var(--cream)">${({all:'Saare booked players',selected:sel.size+' selected players',search:sel.size+' selected players',participants:'Chune hue match ke players',joined:'Chune hue match ke players',upcoming:'Upcoming match players'})[t]}</b></div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h3><i></i>Notification history</h3></div>
+        <div class="list">${STATE.history.map(h=>`<div class="li"><div class="ico">✉</div><div class="grow"><b>${h.t}</b><small>${h.who} · ${h.when}</small></div><span class="badge b-ok">Sent</span></div>`).join('')}</div>
+      </section>
+    </div>
+  </div>`;
+};
+
+VIEWS.rewards = () => {
+  const tab = STATE.rwTab;
+  const tabs = [['daily','Daily reward'],['referral','Referral reward'],['redeem','Redeem codes'],['history','Reward history'],['settings','Reward settings']];
+  let body = '';
+  if (tab==='daily') body = `<div class="grid g-2"><section class="card glow">${card('Daily reward · 7 day streak', `<div class="grid" style="grid-template-columns:repeat(7,1fr);gap:8px">${[10,10,15,15,20,25,50].map((v,i)=>`<div style="padding:12px 6px;border-radius:12px;text-align:center;background:${i<3?'linear-gradient(160deg,rgba(212,175,55,.3),rgba(212,175,55,.05))':'#0c0c0e'};border:1px solid ${i<3?'rgba(246,226,122,.55)':'var(--line-soft)'}"><small class="muted" style="font-size:10.5px;font-weight:800">DAY ${i+1}</small><div class="amt" style="font-family:'Barlow Condensed';font-weight:900;font-size:22px;margin-top:4px">₹${v}</div></div>`).join('')}</div>`)}</section>
+      ${card('Today', `<div class="stat-row"><span>Claimed today</span><b>612</b></div><div class="stat-row"><span>Paid out</span><b>${inr(12240)}</b></div><div class="stat-row"><span>Cap per player</span><b>${inr(50)} / day</b></div>`)}</div>`;
+  if (tab==='referral') body = `<div class="grid g-2">${card('Referral reward', `<div class="formgrid"><div class="field"><label>Reward per friend (₹)</label><input class="input" value="50"></div><div class="field"><label>Friend's bonus (₹)</label><input class="input" value="25"></div><div class="field span2"><label>Reward when</label><select class="select"><option>Friend joins a paid match</option><option>Friend signs up</option></select></div></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gold" data-act="saveReward">Save referral reward</button></div>`, {glow:true})}
+      ${card('Referral leaderboard', `<div class="list">${[['StormCobra',38],['ShadowFox07',29],['NightHawk_IN',21]].map(([n,c],i)=>`<div class="li"><div class="ico" style="--acc:#f6e27a">${i+1}</div><div class="grow"><b>${n}</b><small>${c} friends joined</small></div><span class="amt">${inr(c*50)}</span></div>`).join('')}</div>`)}</div>`;
+  if (tab==='redeem') body = card('Redeem codes', `<div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Reward</th><th>Uses</th><th>Expires</th><th>Status</th></tr></thead><tbody>
+    <tr><td class="mono">TRN-WELCOME27</td><td>${inr(100)}</td><td>412 / 1000</td><td>31 Dec 2026</td><td><span class="badge b-ok">Active</span></td></tr>
+    <tr><td class="mono">FIRSTWIN</td><td>${inr(250)}</td><td>88 / 100</td><td>15 Jan 2027</td><td><span class="badge b-ok">Active</span></td></tr>
+    <tr><td class="mono">NEWYEAR26</td><td>${inr(500)}</td><td>500 / 500</td><td>1 Jan 2027</td><td><span class="badge b-done">Used up</span></td></tr></tbody></table></div>`, {right:`<button class="btn gold sm" data-act="newCode">＋ New code</button>`});
+  if (tab==='history') body = card('Reward history', `<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Reward</th><th>Amount</th><th>When</th><th>Status</th></tr></thead><tbody>
+    ${[['NightHawk_IN','Daily · Day 4',20,'Today 06:01'],['StormCobra','Referral · friend joined',50,'Today 04:22'],['ShadowFox07','Redeem · FIRSTWIN',250,'Yesterday 22:10'],['Rudra_X','Daily · Day 2',10,'Yesterday 06:00']].map(r=>`<tr><td>${av(r[0])}<b>${r[0]}</b></td><td>${r[1]}</td><td class="amt" style="font-size:16px">${inr(r[2])}</td><td class="muted small">${r[3]}</td><td><span class="badge b-ok">Paid</span></td></tr>`).join('')}</tbody></table></div>`);
+  if (tab==='settings') body = `<div class="grid g-half">${card('Daily reward settings', `<div class="stat-row"><span>Daily reward on</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Streak bonus after 7 days</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Max daily payout per player</span><b>${inr(50)}</b></div>`)}
+      ${card('Limits &amp; safety', `<div class="stat-row"><span>Referral self-join blocked</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Reward needs verified UID</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Monthly reward budget</span><b>${inr(300000)}</b></div>`)}</div>`;
+  return `
+  <div class="pagehead"><div><h1>Rewards <span class="gold-text">management</span></h1><p>Daily rewards, referrals and redeem codes. Payouts are simulated in this build.</p></div><span class="demo-tag">DEMO</span></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="rwTab" data-v="${k}">${l}</button>`).join('')}</div>
+  ${body}`;
+};
+
+VIEWS.team = () => {
+  const tab = STATE.teamTab;
+  const tabs = [['groups','Groups','18'],['members','Members','214'],['greports','Group reports','4'],['preports','Player reports','7'],['chat','Chat moderation','3']];
+  let body='';
+  if (tab==='groups') body = `<div class="tbl-wrap"><table><thead><tr><th>Group</th><th>Mode</th><th>Members</th><th>Leader</th><th>Created</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${[['Night Squad MP','Squad',4,'NightHawk_IN','12 Dec','Open'],['Lone Wolves IN','Lone Wolf',1,'StormCobra','18 Dec','Open'],['Duo Rush Bhopal','Duo',2,'VortexMP','20 Dec','Full'],['Custom Arena Crew','Custom',3,'Zenith.Ankit','22 Dec','Open']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}/4</td><td>${r[3]}</td><td class="muted small">${r[4]}</td><td><span class="badge ${r[5]==='Full'?'b-done':'b-up'}">${r[5]}</span></td><td style="text-align:right"><button class="btn sm" data-act="grpView" data-v="${r[0]}">View</button> <button class="btn sm danger" data-act="grpRemove" data-v="${r[0]}">Remove</button></td></tr>`).join('')}</tbody></table></div>`;
+  if (tab==='members') body = `<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>UID</th><th>Group</th><th>Role</th><th>Joined</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${PLAYERS.slice(0,5).map((p,i)=>`<tr><td><div class="who">${av(p.ign)}<b>${p.ign}</b></div></td><td class="mono">${p.uid}</td><td>${['Night Squad MP','Lone Wolves IN','Duo Rush Bhopal','Custom Arena Crew','Night Squad MP'][i]}</td><td>${i===0?'<span class="badge b-gold">Leader</span>':'Member'}</td><td class="muted small">Dec ${12+i}</td><td style="text-align:right"><button class="btn sm danger" data-act="memRemove" data-v="${p.uid}">Remove</button></td></tr>`).join('')}</tbody></table></div>`;
+  if (tab==='greports') body = `<div class="list">${[['Night Squad MP','Reported for spam invites','Open'],['Duo Rush Bhopal','Multiple accounts in one group','Under review']].map(r=>`<div class="li"><div class="ico" style="--acc:#ffb020">!</div><div class="grow"><b>${r[0]}</b><small>${r[1]}</small></div><span class="badge b-pend">${r[2]}</span><button class="btn sm" data-act="reviewReport">Review</button></div>`).join('')}</div>`;
+  if (tab==='preports') body = `<div class="list">${[['ShadowFox07','Abusive language in group chat','Open'],['Bolt_Kunal','Account sharing suspected','Under review']].map(r=>`<div class="li"><div class="ico" style="--acc:#ff4d5e">!</div><div class="grow"><b>${r[0]}</b><small>${r[1]}</small></div><span class="badge b-pend">${r[2]}</span><button class="btn sm" data-act="reviewReport">Review</button></div>`).join('')}</div>`;
+  if (tab==='chat') body = `<div class="grid g-2">${card('Flagged messages', `<div class="list">${[['Duo Rush Bhopal','"send your UID in dm for free skins"','Spam'],['Custom Arena Crew','Repeated caps and insults','Abuse'],['Night Squad MP','Link to unknown site','Scam']].map(r=>`<div class="li"><div class="ico" style="--acc:#ff4d5e">✕</div><div class="grow"><b>${r[0]}</b><small>${r[1]}</small></div><span class="badge b-bad">${r[2]}</span><div class="row" style="gap:6px"><button class="btn sm" data-act="chatOk">Dismiss</button><button class="btn sm danger" data-act="chatDel">Delete</button></div></div>`).join('')}</div>`)}
+      ${card('Moderation settings', `<div class="stat-row"><span>Block links from new accounts</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Auto-hide repeated caps</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Filter DMs for scam words</span><button class="toggle on" data-act="tog"></button></div>`)}</div>`;
+  return `
+  <div class="pagehead"><div><h1>Team finder <span class="gold-text">management</span></h1><p>Manage squads, members and reports from players.</p></div></div>
+  <div class="tabs">${tabs.map(([k,l,n])=>`<button class="${tab===k?'on':''}" data-act="teamTab" data-v="${k}">${l}<span class="n">${n}</span></button>`).join('')}</div>
+  <section class="card" style="${tab==='chat'?'display:none':''}">${body}</section>
+  ${tab==='chat'?body:''}`;
+};
+
+VIEWS.social = () => {
+  const items = [['YouTube','▶','#ff4d5e'],['Instagram','◎','#d946ef'],['Discord','◆','#8b5cf6'],['WhatsApp','✆','#3ddc84']];
+  return `
+  <div class="pagehead"><div><h1>Social media <span class="gold-text">links</span></h1><p>Edit every link shown on the Trinetra Esports app and website.</p></div><button class="btn gold" data-act="saveSocial">Save all links</button></div>
+  <div class="grid g-2">
+    <section class="card glow">${items.map(([n,ic,c])=>`<div class="stat-row" style="padding:14px 0"><div class="row" style="gap:12px;flex:1;min-width:0"><div class="li" style="padding:0;border:0"><div class="ico" style="--acc:${c};width:42px;height:42px;font-size:18px">${ic}</div></div><div style="flex:1;min-width:0"><b>${n}</b><div class="small muted" id="link-${n}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${STATE.social[n]}</div></div></div><button class="btn sm" data-act="editLink" data-v="${n}">Edit link</button></div>`).join('')}</section>
+    <section class="card"><div class="card-h"><h3><i></i>Where they appear</h3></div><div class="list">${items.map(([n])=>`<div class="li"><div class="grow"><b>${n}</b><small>Footer and profile screen in the app</small></div><button class="toggle on" data-act="tog"></button></div>`).join('')}</div></section>
+  </div>`;
+};
+
+VIEWS.analytics = () => {
+  const tab = STATE.anTab;
+  const states = [['Madhya Pradesh',3820],['Uttar Pradesh',3190],['Maharashtra',2740],['Bihar',2110],['Rajasthan',1690],['Delhi',1480],['Karnataka',1320],['Tamil Nadu',1090]];
+  return `
+  <div class="pagehead"><div><h1>Website <span class="gold-text">analytics</span></h1><p>Visitors, logins and where players are from.</p></div>${seg([['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['all','All time']],tab,'anTab')}</div>
+  <div class="grid g-kpi" style="grid-template-columns:repeat(4,1fr)">
+    ${kpi('Website visitors', tab==='daily'?'9,412':tab==='weekly'?'58,930':tab==='monthly'?'231,004':'1.8M','<b>▲ 6%</b>','◎','#d4af37','selected period')}
+    ${kpi('Daily logins', tab==='daily'?'3,240':'3,180','<b>▲ 4%</b>','⏻','#22d3c5','average')}
+    ${kpi('Weekly logins', tab==='weekly'?'21,480':'21,480','<b>▲ 9%</b>','◷','#8b5cf6','last 7 days')}
+    ${kpi('Monthly logins', tab==='monthly'?'86,400':'86,400','<b>▲ 12%</b>','▦','#3ddc84','last 30 days')}
+  </div>
+  <div class="grid g-2" style="margin-top:14px">
+    ${card('Visitors &amp; logins over time', `<div class="legend" style="margin-bottom:8px"><span><i style="background:#f6e27a"></i>Visitors</span><span><i style="background:#8b5cf6"></i>Logins</span></div><div class="chartbox tall"><canvas id="cAn"></canvas></div>`, {glow:true})}
+    ${card('All-time statistics', `<div class="stat-row"><span>Total registered players</span><b>18,420</b></div><div class="stat-row"><span>Total tournaments hosted</span><b>764</b></div><div class="stat-row"><span>Total logins</span><b>412,000</b></div><div class="stat-row"><span>Average session</span><b>14 min</b></div>`)}
+  </div>
+  <section class="card" style="margin-top:14px"><div class="card-h"><h3><i></i>State-wise player statistics</h3><span class="small muted">Share of registered players</span></div>
+    <div class="grid g-2" style="grid-template-columns:1.4fr 1fr;gap:18px"><div class="chartbox" style="height:300px"><canvas id="cStates"></canvas></div>
+    <div class="tbl-wrap"><table><thead><tr><th>State</th><th>Players</th><th>Share</th></tr></thead><tbody>${states.map(([s,n])=>`<tr><td>${s}</td><td>${num(n)}</td><td style="min-width:140px">${fillBar(n,3820)}</td></tr>`).join('')}</tbody></table></div></div>
+  </section>`;
+};
+function chartsAnalytics(){
+  const cats = STATE.anTab==='daily'?CATS.today:STATE.anTab==='weekly'?CATS['7d']:STATE.anTab==='monthly'?CATS['1m']:CATS.all;
+  mkChart('cAn', {type:'line', data:{labels:cats, datasets:[
+    {label:'Visitors', data:wobble(cats.length,2).map(v=>v*12), borderColor:'#f6e27a', backgroundColor:(c)=>gradFill(c.chart.ctx,'rgba(246,226,122,.3)','rgba(246,226,122,0)'), fill:true, tension:.4, pointRadius:0, borderWidth:2.5},
+    {label:'Logins', data:wobble(cats.length,6).map(v=>v*5), borderColor:'#8b5cf6', tension:.4, pointRadius:0, borderWidth:2}]}, options:chartBase});
+  mkChart('cStates', {type:'bar', data:{labels:['MP','UP','MH','BR','RJ','DL','KA','TN'], datasets:[{data:[3820,3190,2740,2110,1690,1480,1320,1090], backgroundColor:'rgba(246,226,122,.85)', borderRadius:7}]}, options:{...chartBase, indexAxis:'y'}});
+}
+
+VIEWS.settings = () => {
+  const tab = STATE.settingsTab;
+  const tabs = [['roles','Roles & permissions'],['logs','Admin activity logs'],['app','App settings']];
+  const roles = [['Owner account','Full access','Owner'],['Tournament manager','Tournaments, rooms, results','Manager'],['Moderator','Players, team finder, chat','Moderator'],['Payment manager','Requests and reward payouts','Payments']];
+  const perms = STATE.perms || {}; 
+  const cols = ['Overview','Tournaments','Rooms','Players','Payments','Notifications','Settings'];
+  const defaults = {Owner:[1,1,1,1,1,1,1], Manager:[1,1,1,1,0,1,0], Moderator:[1,0,0,1,0,1,0], Payments:[1,0,0,0,1,0,0]};
+  let body='';
+  if (tab==='roles') body = `<div class="grid g-2"><section class="card glow"><div class="card-h"><h3><i></i>Role permissions</h3><span class="small muted">Click a box to allow or block</span></div>
+    <div class="tbl-wrap"><table class="perm"><thead><tr><th>Role</th>${cols.map(c=>`<th style="text-align:center">${c}</th>`).join('')}</tr></thead><tbody>
+    ${Object.entries(defaults).map(([role,vals])=>`<tr><td><b>${role}</b></td>${vals.map((v,i)=>{const k=role+i; const on=(perms[k]??v)===1; return `<td><input type="checkbox" class="cb" data-act="perm" data-v="${k}" ${on?'checked':''}></td>`}).join('')}</tr>`).join('')}
+    </tbody></table></div></section>
+    <section class="card"><div class="card-h"><h3><i></i>Team members</h3><button class="btn sm gold" data-act="invite">＋ Invite admin</button></div><div class="list">${roles.map(([n,d,r])=>`<div class="li"><div class="ico" style="--acc:#f6e27a">${initials(n)}</div><div class="grow"><b>${n}</b><small>${d}</small></div><span class="badge b-gold">${r}</span></div>`).join('')}</div></section></div>`;
+  if (tab==='logs') body = card('Admin activity logs', `<div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>IP</th></tr></thead><tbody>
+    ${[['Today 00:51','Krishn Lodhi','Published room','Solo Sprint Series','Owner'],['Today 00:40','Payment Manager','Approved add cash','StormCobra · ₹1,000','Payments'],['Today 00:12','Moderator','Blocked player','Bolt_Kunal','Moderator'],['Yesterday 22:30','Tournament Manager','Created tournament','Duo Clash League','Manager'],['Yesterday 21:14','Krishn Lodhi','Changed social link','YouTube','Owner']].map(r=>`<tr><td class="muted small">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td class="mono small">${r[4]==='Owner'?'103.21.•••.14':'49.36.•••.82'}</td></tr>`).join('')}</tbody></table></div>`);
+  if (tab==='app') body = `<div class="grid g-half">${card('App settings', `<div class="stat-row"><span>Maintenance mode</span><button class="toggle" data-act="tog"></button></div><div class="stat-row"><span>Allow new sign-ups</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Show live match banner on home</span><button class="toggle on" data-act="tog"></button></div><div class="stat-row"><span>Room ID shown 10 min before start</span><button class="toggle on" data-act="tog"></button></div>`, {glow:true})}
+    ${card('Owner account', `<div class="formgrid"><div class="field"><label>Admin name</label><input class="input" value="Krishn Lodhi"></div><div class="field"><label>Admin email</label><input class="input" value="owner@trinetra.gg"></div><div class="field span2"><label>Two-step verification</label><div class="toggle-line"><span class="muted small">Required for payouts and role changes</span><button class="toggle on" data-act="tog"></button></div></div></div>`)}</div>`;
+  return `
+  <div class="pagehead"><div><h1>Admin <span class="gold-text">settings</span></h1><p>Owner account, roles, activity logs and app settings.</p></div></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="settingsTab" data-v="${k}">${l}</button>`).join('')}</div>
+  ${body}`;
+};
+
+/* ---------- render + events ---------- */
+const TITLES = {overview:['Dashboard','Overview'], pnl:['Dashboard','Profit & Loss'], analytics:['Dashboard','Analytics'], add:['Tournaments','Add Tournament'], release:['Tournaments','Release Room'], tmanage:['Tournaments','Tournament Management'], results:['Tournaments','Result Management'], players:['Players','Player Management'], requests:['Players','Request Management'], notify:['Players','Send Notification'], rewards:['Players','Rewards Management'], team:['Players','Team Finder'], social:['System','Social Media Settings'], settings:['System','Admin Settings']};
+let route = 'overview';
+
+function render(){
+  charts.forEach(c=>c.destroy()); charts=[];
+  const v = VIEWS[route]; $('#view').innerHTML = v();
+  $$('.nav').forEach(n=>n.classList.toggle('on', n.dataset.route===route));
+  $('#crumbK').textContent = TITLES[route][0]; $('#crumbT').textContent = TITLES[route][1];
+  $('#view').scrollTop = 0;
+  if (route==='overview') chartsOverview();
+  if (route==='pnl') chartsPnl();
+  if (route==='analytics') chartsAnalytics();
+  if (window.Chart) Chart.defaults.font.family = 'Inter';
+}
+function go(r){ route = r; location.hash = r; render(); }
+window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if(VIEWS[h] && h!==route){ route=h; render(); } });
+
+document.addEventListener('click', e=>{
+  const rt = e.target.closest('[data-route]'); if (rt){ go(rt.dataset.route); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.disabled) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  const T = id => TOURNEYS.find(t=>t.id==id);
+  switch(a){
+    case 'ovRange': STATE.ovRange=v; render(); break;
+    case 'pnlRange': STATE.pnlRange=v; render(); break;
+    case 'anTab': STATE.anTab=v; render(); break;
+    case 'addType': STATE.addType=v; render(); break;
+    case 'addGame': STATE.addGame=v; render(); break;
+    case 'resetAdd': STATE.addType='Paid'; STATE.addGame='Squad'; render(); toast('Form reset'); break;
+    case 'saveTourney': { const n=($('#fName')||{}).value||'New tournament'; TOURNEYS.unshift({id:Date.now(),name:n,type:STATE.addType||'Paid',game:STATE.addGame||'Squad',fee:+(($('#fFee')||{}).value||0),prize:+(($('#fPrize')||{}).value||0),date:($('#fDate')||{}).value||'2026-12-28',time:($('#fTime')||{}).value||'20:30',slots:+(($('#fSlots')||{}).value||48),filled:0,status:'Upcoming',banner:''}); toast('Tournament published: '+n); go('tmanage'); break; }
+    case 'relPick': STATE.relSel=+v; render(); break;
+    case 'roomPublish': case 'roomRepublish': { const id=$('#rId').value.trim(), pw=$('#rPw').value.trim(); if(!id||!pw){toast('Enter both Room ID and password');break;} const s=TOURNEYS.find(t=>t.status!=='Completed'&&t.id===(STATE.relSel||TOURNEYS.find(x=>x.status!=='Completed').id)); STATE.rooms[s.id]={id,pw,published:true,updated:a==='roomRepublish'}; toast(a==='roomRepublish'?'Updated room re-published':'Room published to joined players'); render(); break; }
+    case 'roomEdit': { const s=TOURNEYS.find(t=>t.id===(STATE.relSel||TOURNEYS.find(x=>x.status!=='Completed').id)); const r=STATE.rooms[s.id]||{}; $('#rId').focus(); toast('Edit the Room ID and password, then re-publish'); break; }
+    case 'roomNotify': toast('Update notification sent to joined players'); STATE.history.unshift({t:'Room updated · '+(TOURNEYS.find(t=>t.status!=='Completed').name),who:'Joined players',when:'Just now'}); break;
+    case 'reqTab': STATE.reqTab=v; render(); break;
+    case 'reqReview': { const [tab,i]=v.split(':'); const r=(tab==='add'?[{p:'NightHawk_IN',uid:'834210559',amt:500,utr:'UTR 4471 0823 7741'},{p:'Zenith.Ankit',uid:'918036442',amt:250,utr:'UTR 4471 0823 5520'}]:[{p:'ShadowFox07',uid:'660128774',amt:1200,method:'UPI · shadow@upi'}])[i]||{p:'Player',uid:'—',amt:0}; openModal(tab==='add'?'Review add cash':'Review withdrawal', `<div class="formgrid"><div class="field"><label>Player</label><div><b>${r.p}</b> <span class="mono muted">UID ${r.uid}</span></div></div><div class="field"><label>Amount</label><div class="amt" style="font-family:'Barlow Condensed';font-size:28px;font-weight:900;color:#f6e27a">${inr(r.amt)}</div></div><div class="field span2"><label>${tab==='add'?'Payment proof':'Payout details'}</label>${tab==='add'?`<div style="height:200px;border-radius:14px;background:linear-gradient(135deg,#2a2510,#14130d);border:1px solid rgba(246,226,122,.35);display:grid;place-items:center;color:var(--gold-hi);font-weight:800;letter-spacing:.12em">SCREENSHOT · ${r.utr}</div>`:`<div class="mono">${r.method}</div>`}</div></div><p class="small muted" style="margin-top:12px">DEMO MODE · no real money moves.</p>`, `<button class="btn danger" data-act="reqDecide" data-v="reject">Reject</button><button class="btn gold" data-act="reqDecide" data-v="approve">Approve</button>`); break; }
+    case 'reqDecide': closeModal(); toast(v==='approve'?'Approved (DEMO)':'Rejected (DEMO)'); break;
+    case 'viewProof': openModal('Payment proof', `<div style="height:260px;border-radius:14px;background:linear-gradient(135deg,#2a2510,#14130d);border:1px solid rgba(246,226,122,.35);display:grid;place-items:center;color:var(--gold-hi);font-weight:800;letter-spacing:.12em">PROOF SCREENSHOT</div>`, `<button class="btn" data-act="closeModal">Close</button>`); break;
+    case 'tog': b.classList.toggle('on'); break;
+    case 'tmTab': STATE.tmTab=v; render(); break;
+    case 'tmPlayers': { const t=T(v); openModal('Player list · '+t.name, `<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>UID</th><th>Status</th></tr></thead><tbody>${PLAYERS.slice(0,Math.max(3,Math.min(8,t.filled%9+3))).map(p=>`<tr><td><div class="who">${av(p.ign)}<b>${p.ign}</b></div></td><td class="mono">${p.uid}</td><td><span class="badge b-ok">Joined</span></td></tr>`).join('')}</tbody></table></div>`, `<button class="btn" data-act="closeModal">Close</button>`); break; }
+    case 'tmBookings': { const t=T(v); openModal('Booking list · '+t.name, `<div class="list">${PLAYERS.slice(0,4).map((p,i)=>`<div class="li"><div class="grow"><b>${p.ign}</b><small>Booked ${i+1} slot${i?'s':''} · ${t.fee?inr(t.fee*(i+1)):'Free'}</small></div><span class="badge ${i%2?'b-ok':'b-pend'}">${i%2?'Confirmed':'Pending'}</span></div>`).join('')}</div>`, `<button class="btn" data-act="closeModal">Close</button>`); break; }
+    case 'tmEdit': { const t=T(v); openModal('Edit tournament', `<div class="formgrid"><div class="field span2"><label>Name</label><input class="input" id="eName" value="${t.name}"></div><div class="field"><label>Date</label><input class="input" type="date" id="eDate" value="${t.date}"></div><div class="field"><label>Time</label><input class="input" type="time" id="eTime" value="${t.time}"></div><div class="field"><label>Slots</label><input class="input" id="eSlots" value="${t.slots}"></div><div class="field"><label>Prize pool (₹)</label><input class="input" id="ePrize" value="${t.prize}"></div></div>`, `<button class="btn" data-act="closeModal">Cancel</button><button class="btn gold" data-act="tmSave" data-v="${t.id}">Save changes</button>`); break; }
+    case 'tmSave': { const t=T(v); t.name=$('#eName').value; t.date=$('#eDate').value; t.time=$('#eTime').value; t.slots=+$('#eSlots').value||t.slots; t.prize=+$('#ePrize').value||0; closeModal(); toast('Tournament updated'); render(); break; }
+    case 'tmClose': { const t=T(v); t.status='Completed'; toast(t.name+' closed'); render(); break; }
+    case 'tmDelete': { const t=T(v); openModal('Delete tournament?', `<p class="muted">“${t.name}” and its bookings will be removed. This can’t be undone.</p>`, `<button class="btn" data-act="closeModal">Cancel</button><button class="btn red" data-act="tmDeleteOk" data-v="${t.id}">Delete</button>`); break; }
+    case 'tmDeleteOk': TOURNEYS = TOURNEYS.filter(t=>t.id!=v); closeModal(); toast('Tournament deleted'); render(); break;
+    case 'resVerify': { const r=STATE.results||{id:null,rows:[]}; if(!STATE.results){toast('Load results first');} const rows=STATE.results?.rows; if(rows){ rows.forEach(x=>x.ver=true); } toast('Results verified'); render(); break; }
+    case 'resRank': toast('Season rankings updated'); break;
+    case 'pProfile': { const p=PLAYERS.find(x=>x.uid===v); openModal('Player profile', `<div class="row" style="gap:14px;margin-bottom:16px"><div class="av-s" style="width:56px;height:56px;font-size:18px;margin:0"><div style="font-size:18px">${initials(p.ign)}</div></div><div><div style="font-family:'Barlow Condensed';font-weight:900;font-size:26px">${p.ign}</div><div class="mono muted">UID ${p.uid} · ${p.state}</div></div></div><div class="grid g-3">${[['In-game name',p.ign],['Mobile',p.mobile],['Wallet',inr(p.wallet)],['Joined tournaments',p.joined],['Booking history',p.bookings+' bookings'],['Status',p.status==='blocked'?'Blocked':'Active']].map(([k,val])=>`<div class="card" style="padding:12px"><div class="small muted">${k}</div><b>${val}</b></div>`).join('')}</div>`, `<button class="btn" data-act="closeModal">Close</button>`); break; }
+    case 'pBlock': { const p=PLAYERS.find(x=>x.uid===v); p.status = p.status==='blocked'?'active':'blocked'; toast(p.ign+(p.status==='blocked'?' blocked':' unblocked')); render(); break; }
+    case 'exportPlayers': toast('Player list exported (CSV)'); break;
+    case 'ntTarget': STATE.ntTarget=v; render(); break;
+    case 'ntPick': { const p=PLAYERS.find(x=>x.uid===v); b.checked ? STATE.selPlayers.add(p.ign) : STATE.selPlayers.delete(p.ign); render(); break; }
+    case 'ntPreviewRefresh': STATE.ntTitle=$('#ntTitle').value; STATE.ntMsg=$('#ntMsg').value; render(); toast('Preview updated'); break;
+    case 'ntSend': { const t=$('#ntTitle').value, m=$('#ntMsg').value; if(!t.trim()){toast('Add a title first');break;} STATE.history.unshift({t, who:({all:'All players',selected:'Selected players',search:'Searched players',participants:'Tournament participants',joined:'Joined players',upcoming:'Players with upcoming matches'})[STATE.ntTarget], when:'Just now'}); toast('Notification sent'); render(); break; }
+    case 'rwTab': STATE.rwTab=v; render(); break;
+    case 'saveReward': toast('Referral reward saved'); break;
+    case 'newCode': openModal('New redeem code', `<div class="formgrid"><div class="field"><label>Code</label><input class="input mono" value="TRN-NEWCODE"></div><div class="field"><label>Reward (₹)</label><input class="input" value="100"></div><div class="field"><label>Max uses</label><input class="input" value="500"></div><div class="field"><label>Expires</label><input class="input" type="date" value="2027-01-31"></div></div>`, `<button class="btn" data-act="closeModal">Cancel</button><button class="btn gold" data-act="closeModal">Create code</button>`); break;
+    case 'teamTab': STATE.teamTab=v; render(); break;
+    case 'grpView': case 'memRemove': case 'reviewReport': case 'chatOk': case 'chatDel': case 'grpRemove': toast(a==='chatDel'?'Message deleted':'Done'); break;
+    case 'editLink': { const n=v; openModal('Edit '+n+' link', `<div class="field"><label>${n} URL</label><input class="input" id="linkIn" value="${STATE.social[n]}"></div>`, `<button class="btn" data-act="closeModal">Cancel</button><button class="btn gold" data-act="saveLink" data-v="${n}">Save link</button>`); break; }
+    case 'saveLink': STATE.social[v]=$('#linkIn').value; closeModal(); toast(v+' link updated'); render(); break;
+    case 'saveSocial': toast('All social links saved'); break;
+    case 'settingsTab': STATE.settingsTab=v; render(); break;
+    case 'perm': STATE.perms = STATE.perms||{}; STATE.perms[v]=b.checked?1:0; toast('Permission updated'); break;
+    case 'invite': openModal('Invite admin', `<div class="formgrid"><div class="field span2"><label>Email</label><input class="input" value="admin@trinetra.gg"></div><div class="field span2"><label>Role</label><select class="select"><option>Tournament manager</option><option>Moderator</option><option>Payment manager</option></select></div></div>`, `<button class="btn" data-act="closeModal">Cancel</button><button class="btn gold" data-act="closeModal">Send invite</button>`); break;
+    case 'closeModal': closeModal(); break;
+    case 'bell': case 'noop': break;
+  }
+});
+$('#bellBtn').addEventListener('click', ()=>openModal('Notifications', `<div class="list">${[['Live match started','Squad Blitz Cup · 68/100 joined','ⓘ'],['Payment proof uploaded','NightHawk_IN · add cash ₹500','＋'],['Withdrawal waiting','ShadowFox07 · ₹1,200','↓'],['Room update needed','Solo Sprint Series · ID changed','⚿']].map(r=>`<div class="li"><div class="ico">${r[2]}</div><div class="grow"><b>${r[0]}</b><small>${r[1]}</small></div></div>`).join('')}</div>`, `<button class="btn" data-act="closeModal">Close</button>`));
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+// text inputs: keep focus while typing (rerender only on selection changes)
+document.addEventListener('input', e=>{
+  if (e.target.id==='pSearch'){ STATE.pSearch=e.target.value; const pos=e.target.selectionStart; render(); const el=$('#pSearch'); el.focus(); el.setSelectionRange(pos,pos); }
+  if (e.target.id==='ntSearch'){ STATE.ntQ=e.target.value; const pos=e.target.selectionStart; render(); const el=$('#ntSearch'); el.focus(); el.setSelectionRange(pos,pos); }
+  if (e.target.id==='fName' && $('#pvName')) $('#pvName').textContent = e.target.value || 'Tournament name';
+  if (e.target.id==='fFee' && $('#pvFee')) $('#pvFee').textContent = '₹'+(e.target.value||0);
+  if (e.target.id==='fPrize' && $('#pvPrize')) $('#pvPrize').textContent = '₹'+Number(e.target.value||0).toLocaleString('en-IN');
+});
+document.addEventListener('change', e=>{
+  if (e.target.id==='resPick'){ STATE.resSel=+e.target.value; STATE.results=null; render(); }
+  if (e.target.id==='ntTour') toast('Tournament selected');
+});
+document.addEventListener('input', e=>{
+  if (e.target.dataset && e.target.dataset.res!==undefined){
+    const i=+e.target.dataset.res; const rows = STATE.results ? STATE.results.rows : null;
+    if (!STATE.results){ STATE.results={id:+$('#resPick').value, rows:[{p:'ShadowFox07',pos:1,kills:18,ver:false},{p:'NightHawk_IN',pos:2,kills:14,ver:false},{p:'StormCobra',pos:3,kills:11,ver:false},{p:'Zenith.Ankit',pos:4,kills:7,ver:false}]}; }
+    STATE.results.rows[i][e.target.dataset.f==='pos'?'pos':'kills'] = +e.target.value;
+  }
+});
+document.addEventListener('change', e=>{ if (e.target.dataset && e.target.dataset.res!==undefined){ render(); } });
+
+// boot
+const start = (location.hash||'#overview').slice(1);
+route = VIEWS[start] ? start : 'overview';
+render();
+</script>
+ <div id="lg" style="position:fixed;inset:0;z-index:80;background:#0a0a0c;display:grid;place-items:center"><div class="card glow" style="width:360px"><h1 class="display">Trinetra <span class="gold-text">Admin</span></h1><input class="input" id="aid" maxlength="12" placeholder="12 ank ki Admin ID" style="margin:14px 0 10px"><input class="input" id="apw" type="password" placeholder="Password"><button class="btn gold" id="ali" style="margin-top:12px;width:100%">Login</button><p id="ale" class="small" style="margin-top:8px;color:#ff7a86"></p></div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,collection,doc,query,orderBy,onSnapshot,getDoc,getDocs,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCskKKU5SmDx9Spyk7HiMec3xTk79Ytg1A",authDomain:"trinetra-esports-686b9.firebaseapp.com",projectId:"trinetra-esports-686b9",storageBucket:"trinetra-esports-686b9.firebasestorage.app",messagingSenderId:"348018667542",appId:"1:348018667542:web:c94a0321c1171960728537"},'adm'),auth=getAuth(app),db=getFirestore(app);
-const $=i=>document.getElementById(i),v=i=>$(i).value.trim(),say=m=>$('msg').textContent=m,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let U,T=[],page='over',off=null,days=0,edit=null,sel='';
-const PG={over:'Overview',add:'Add Tournament',man:'Tournament Management',room:'Release Room',play:'Booked Players',note:'Send Notification',ev:'Event Poster',soc:'Social Links'};
-const CAT={br:['Battle Royale',['Solo','Duo','Squad']],cs:['CS',['Squad']],cu:['Custom',['Squad']],lw:['Lone Wolf',['Solo']]};
-const when=t=>t.at?new Date(t.at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—',stat=t=>t.done?'Completed':t.closed?'Closed':t.at<=Date.now()?'Live':'Upcoming';
-const ref=(...p)=>doc(db,'tournaments',...p),btn=(a,i,l,c='')=>`<button class="${c}" data-a="${a}" data-i="${i}">${l}</button>`,opts=()=>T.filter(t=>!t.done).map(t=>`<option value="${t.id}">${esc(t.title)} · ${when(t)}</option>`).join('');
-async function book(id){const[b,c]=await Promise.all([getDocs(collection(db,'tournaments',id,'bookings')),getDocs(collection(db,'tournaments',id,'contacts'))]),C={};c.forEach(x=>C[x.id]=x.data());return b.docs.map(x=>({uid:x.id,...x.data(),...{ph:C[x.id]?.ph,ig:C[x.id]?.ig}}))}
-const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')||`<tr><td colspan="${h.length}">Koi record nahi</td></tr>`}</table>`;
-const rowsOf=L=>table(['Team','Players (UID · naam)','Mobile','Instagram'],L.map(b=>`<tr><td>${esc(b.team)}</td><td>${(b.pl||[]).map(p=>esc(p.uid)+' · '+esc(p.name)).join('<br>')}</td><td>${esc(b.ph)}</td><td>${esc(b.ig)}</td></tr>`));
-const V={
-async over(){const all=await Promise.all(T.map(t=>book(t.id))),since=days?Date.now()-days*864e5:0,inr=x=>(x?.toMillis?.()||0)>since;
-const L=T.filter(t=>inr(t.ts)),BK=all.flat(),B=BK.filter(x=>inr(x.ts)),full=T.filter((t,i)=>all[i].length>=t.slots).length,cnt=s=>T.filter(t=>stat(t)===s).length;
-const card=([l,x,sub,c,i])=>`<div class="c s" style="--a:${c}"><div class="l"><i>${i}</i>${l}</div><p class="n">${x}</p><small>${sub}</small></div>`;
-const D=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return{l:d.toLocaleDateString('en-IN',{weekday:'short'}),n:BK.filter(x=>x.ts?.toDate?.().toDateString()===d.toDateString()).length}}),m=Math.max(1,...D.map(d=>d.n)),P=D.map((d,i)=>[20+i*110,180-d.n/m*150]);
-const line=P.map((p,i)=>i?`C${p[0]-55} ${P[i-1][1]} ${p[0]-55} ${p[1]} ${p[0]} ${p[1]}`:`M${p[0]} ${p[1]}`).join('');
-return `<div class="tg">${[[1,'Today'],[7,'7 Days'],[30,'1 Month'],[0,'All Time']].map(([d,l])=>btn('days',d,l,d===days?'g':'')).join('')}</div><div class="k">${[
-['Booked players',new Set(BK.map(x=>x.uid)).size,'all time','#eac24a','●'],['Daily login','—','data abhi jama nahi hota','#22d3c5','⏎'],['Bookings',B.length,'is period me','#34e58a','⚡'],['New registrations','—','data abhi jama nahi hota','#8b5cf6','＋'],['Total tournaments',T.length,'+'+L.length+' is period me','#eac24a','⚑'],
-['Upcoming tournaments',cnt('Upcoming'),'aane wale','#34e58a','◷'],['Live tournaments',cnt('Live'),'abhi','#ff4d61','●'],['Completed tournaments',cnt('Completed'),'all time','#c9c4b5','✓'],['Closed',cnt('Closed'),'band','#ffa726','⇄'],['Full slots',full,'bhare hue','#f8e27c','▣']].map(card).join('')}</div>
-<div class="two" style="grid-template-columns:2fr 1fr"><div class="c"><h3>Booking activity · 7 din</h3><svg viewBox="0 0 700 210" style="width:100%"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eac24a" stop-opacity=".55"/><stop offset="1" stop-color="#eac24a" stop-opacity="0"/></linearGradient></defs>${[30,80,130,180].map(y=>`<path d="M20 ${y}H680" stroke="#26252b"/>`).join('')}<path d="${line}L680 180L20 180Z" fill="url(#f)"/><path d="${line}" fill="none" stroke="#f4d35c" stroke-width="3"/>${D.map((d,i)=>`<text x="${20+i*110}" y="203" fill="#8d8a80" font-size="12" text-anchor="middle">${d.l} · ${d.n}</text>`).join('')}</svg></div>
-<div class="c"><h3>Upcoming &amp; live</h3>${T.map((t,i)=>[t,all[i].length]).filter(([t])=>['Upcoming','Live'].includes(stat(t))).sort((x,y)=>x[0].at-y[0].at).slice(0,5).map(([t,n])=>`<p><b>${esc(t.title)}</b><br><small>${when(t)} · ${n}/${esc(t.slots)}</small></p><div style="height:5px;background:#26252b;border-radius:4px"><div style="height:5px;border-radius:4px;background:#eac24a;width:${Math.min(100,n/t.slots*100)}%"></div></div>`).join('')||'Koi match nahi'}</div></div>`},
-add(){const t=T.find(x=>x.id===edit)||{},c=t.cat||'br',at=t.at?new Date(t.at-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
-return `<div class="c"><div class="two"><div>Naam<input id="t" value="${esc(t.title)}">Type<select id="y" ${t.type==='paid'?'disabled':''}><option value="free">Free</option><option value="practice" ${t.type==='practice'?'selected':''}>Practice</option></select>Game<select id="cat">${Object.entries(CAT).map(([k,x])=>`<option value="${k}" ${k===c?'selected':''}>${x[0]}</option>`).join('')}</select>Match type<select id="m">${CAT[c][1].map(x=>`<option ${x===t.mode?'selected':''}>${x}</option>`).join('')}</select>Date aur time<input id="at" type="datetime-local" value="${at}">Total slots<input id="s" type="number" value="${esc(t.slots)}"></div><div>Description<textarea id="de" rows="3">${esc(t.desc)}</textarea>Rules<textarea id="ru" rows="3">${esc(t.rules)}</textarea>Prizes / gifts (har line me ek; Practice me khali)<textarea id="pz" rows="4">${esc(t.prizes)}</textarea>Banner<input id="bn" type="file" accept="image/*"></div></div><button class="g" data-a="save">${edit?'Changes save':'Publish tournament'}</button></div>`},
-man(){return `<div class="c">${table(['Tournament','Type','Time','Slots','Status','Actions'],T.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(CAT[t.cat]?.[0])} ${esc(t.mode)} · ${esc(t.type)}</td><td>${when(t)}</td><td>${esc(t.slots)}</td><td>${stat(t)}</td><td>${btn('view',t.id,'Participants')} ${btn('edit',t.id,'Edit')} ${t.done?'':btn('close',t.id,t.closed?'Open':'Close')+' '+btn('done',t.id,'Complete')} ${btn('del',t.id,'Delete')}</td></tr>`))}</div><div id="x"></div>`},
-async room(){const up=T.filter(t=>!t.done).sort((a,b)=>a.at-b.at);if(!up.some(t=>t.id===sel))sel=up[0]?.id||'';if(!sel)return '<div class="c">Koi open match nahi</div>';
-const r=(await getDoc(ref(sel,'room','info'))).data(),h=(await getDoc(ref(sel,'secret','roomlog'))).data()?.list||[];
-return `<div class="two"><div class="c">${up.map(t=>`<p>${btn('pick',t.id,esc(t.title)+' · '+when(t),t.id===sel?'g':'')}</p>`).join('')}</div><div class="c"><h3>${r?'Published: edit karke Re-publish':'Room publish karein'}</h3><input id="rr" placeholder="Room ID" value="${esc(r?.room)}"><input id="rp" placeholder="Password" value="${esc(r?.pass)}">${btn('pub',sel,r?'Re-publish':'Publish','g')} ${r?btn('hide',sel,'Chhupayein'):''}<p>Publish karte hi booked players ko dikhega.</p><h3>History</h3>${h.map(x=>`<p>${esc(x.d)} · admin ${esc(x.by.slice(0,6))}<br>${esc(x.old||'—')} → ${esc(x.new)}</p>`).reverse().join('')||'Abhi khali'}</div></div>`},
-async play(){const B=(await Promise.all(T.map(t=>book(t.id)))).flat(),M=new Map(B.map(b=>[b.uid,b]));return `<div class="c"><input id="q" placeholder="Naam, UID ya mobile se search"><div id="pl">${rowsOf([...M.values()])}</div></div>`},
-note(){return `<div class="c" style="max-width:640px">Kisko<select id="to"><option value="">Saare open matches ke booked players</option>${opts()}</select><input id="nt" placeholder="Title"><textarea id="nm" rows="4" placeholder="Message"></textarea><button class="g" data-a="send">Send</button></div>`},
-async ev(){const e=(await getDoc(doc(db,'settings','event'))).data()||{};return `<div class="c" style="max-width:640px"><input id="et" placeholder="Event naam" value="${esc(e.title)}"><input id="ed" placeholder="Date aur time" value="${esc(e.date)}"><textarea id="ex" rows="4" placeholder="Details">${esc(e.text)}</textarea><textarea id="ep" rows="4" placeholder="Prizes">${esc(e.prizes)}</textarea><input id="ef" type="file" accept="image/*"><label><input id="ea" type="checkbox" style="width:auto" ${e.on===false?'':'checked'}> Players ko dikhayein</label><p><button class="g" data-a="evs">Save</button></p></div>`},
-async soc(){const l=(await getDoc(doc(db,'settings','links'))).data()||{};return `<div class="c" style="max-width:640px">${[['yt','YouTube'],['ig','Instagram'],['dc','Discord'],['wa','WhatsApp']].map(([k,n])=>`${n}<input id="${k}" value="${esc(l[k])}">`).join('')}<button class="g" data-a="links">Save</button></div>`}};
-let seq=0;async function draw(){const n=++seq;$('nav').innerHTML=[['DASHBOARD',[['over','▦']]],['TOURNAMENTS',[['add','＋'],['room','🔑'],['man','🏆']]],['PLAYERS',[['play','👥'],['note','📣']]],['SYSTEM',[['ev','🖼'],['soc','🔗']]]].map(([g,a])=>{if(a.some(x=>x[0]===page))$('sec').textContent=g;return `<div class="grp">${g}</div>`+a.map(([k,i])=>btn('go',k,i+'&nbsp; '+PG[k],k===page?'g':'')).join('')}).join('');$('ttl').textContent=PG[page];$('find').value='';$('v').innerHTML='Load ho raha hai…';try{const h=await V[page]();if(n===seq)$('v').innerHTML=`<h1>${PG[page].split(' ')[0]} <b>${PG[page].split(' ').slice(1).join(' ')}</b></h1>`+h}catch(e){$('v').textContent='Load nahi hua: '+e.code}}
-async function img(id){const f=$(id).files[0];if(!f)return null;const i=await createImageBitmap(f),c=document.createElement('canvas');c.width=Math.min(800,i.width);c.height=i.height*c.width/i.width;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
-async function notify(ids,title,x){const r=await Promise.allSettled(ids.map(id=>addDoc(collection(db,'users',id,'notifs'),{title,x,from:U.uid,ts:serverTimestamp()})));return[r.filter(y=>y.status==='fulfilled').length,ids.length]}
-const A={go:k=>{page=k;if(k==='add')edit=null;say('');draw()},days:d=>{days=+d;draw()},pick:i=>{sel=i;draw()},edit:i=>{edit=i;page='add';draw()},
-view:async i=>{$('x').innerHTML=`<div class="c">${rowsOf(await book(i))}</div>`},
-close:i=>updateDoc(ref(i),{closed:!T.find(t=>t.id===i).closed}),done:async i=>confirm('Complete karein?')&&updateDoc(ref(i),{done:true,doneAt:serverTimestamp()}),
-del:async i=>{const t=T.find(t=>t.id===i);if(t.type==='paid')return alert('Paid match purane panel se hataiye, taaki refund ho.');if(!confirm(t.title+' delete?'))return;await deleteDoc(ref(i,'room','info'));await deleteDoc(ref(i))},
-save:async()=>{const at=Date.parse(v('at')),s=+v('s');if(!v('t')||!at||(!edit&&at<Date.now())||!(s>0))return say('Naam, sahi time aur slots bharein');const o={title:v('t'),cat:v('cat'),mode:v('m'),at,slots:s,desc:v('de'),rules:v('ru'),prizes:v('pz')};if(!$('y').disabled){o.type=v('y');if(o.type==='practice')o.prizes=''}const b=await img('bn');if(b)o.banner=b;
-if(edit)await updateDoc(ref(edit),o);else await addDoc(collection(db,'tournaments'),{...o,fee:0,prize:0,matches:1,done:false,owner:U.uid,oname:'TRINETRA ESPORTS',ts:serverTimestamp()});edit=null;page='man';say('Save ho gaya ✔');draw()},
-pub:async i=>{const room=v('rr'),pass=v('rp');if(!room||!pass)return say('Room ID aur password daalein');const old=(await getDoc(ref(i,'room','info'))).data(),h=(await getDoc(ref(i,'secret','roomlog'))).data()?.list||[];await setDoc(ref(i,'room','info'),{room,pass});
-await setDoc(ref(i,'secret','roomlog'),{list:[...h,{d:new Date().toLocaleString('en-IN'),by:U.uid,old:old?old.room+' / '+old.pass:'',new:room+' / '+pass}].slice(-20)});
-const t=T.find(t=>t.id===i),[ok,all]=await notify((await book(i)).map(b=>b.uid),old?'Room info update':'Room info aa gayi',t.title+': Room Info tab dekhein');say(`Publish ✔ · ${ok}/${all} ko notification`);draw()},
-hide:async i=>{await deleteDoc(ref(i,'room','info'));draw()},
-send:async()=>{if(!v('nt')||!v('nm'))return say('Title aur message likhein');const L=v('to')?[v('to')]:T.filter(t=>!t.done).map(t=>t.id),ids=[...new Set((await Promise.all(L.map(book))).flat().map(b=>b.uid))];if(!ids.length)return say('Koi booked player nahi');if(!confirm(ids.length+' players ko bhejein?'))return;const[ok,all]=await notify(ids,v('nt'),v('nm'));say(`Bheja: ${ok} safal, ${all-ok} fail`)},
-evs:async()=>{if(!v('et'))return say('Event naam daalein');const o={title:v('et'),date:v('ed'),text:v('ex'),prizes:v('ep'),on:$('ea').checked},b=await img('ef');if(b)o.img=b;await setDoc(doc(db,'settings','event'),o,{merge:true});say('Event save ✔')},
-links:async()=>{const o={};for(const k of['yt','ig','dc','wa']){o[k]=v(k);if(o[k]&&!o[k].startsWith('https://'))return say('Link https:// se shuru ho')}await setDoc(doc(db,'settings','links'),o,{merge:true});say('Links save ✔')}};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.i)}catch(x){say('Nahi hua: '+(x.code||x.message))}b.disabled=false});
-document.addEventListener('change',e=>{if(e.target.id==='cat')$('m').innerHTML=CAT[e.target.value][1].map(x=>`<option>${x}</option>`).join('')});
-document.addEventListener('input',e=>{if(e.target.id==='find'){const q=e.target.value.toLowerCase();for(const r of $('v').querySelectorAll('tr:not(:first-child),.s'))r.hidden=!r.textContent.toLowerCase().includes(q)}if(e.target.id==='q')for(const r of[...$('pl').querySelectorAll('tr')].slice(1))r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase())});
-$('li').onclick=()=>{if(!/^\d{12}$/.test(v('aid')))return $('le').textContent='12 ank ki ID daalein';signInWithEmailAndPassword(auth,v('aid')+'@trinetra.app',$('pw').value).catch(e=>$('le').textContent='Login nahi hua: '+e.code)};
-$('out').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{U=u;off?.();$('app').hidden=true;$('lg').hidden=!!u;if(!u)return;if(u.email!=='762917802045@trinetra.app'){$('le').textContent='Ye panel sirf main Admin ke liye hai';return signOut(auth)}$('app').hidden=false;let first=true;
-off=onSnapshot(query(collection(db,'tournaments'),orderBy('ts','desc')),s=>{T=s.docs.map(d=>({id:d.id,...d.data()}));if(first||page==='man')draw();first=false},e=>say(e.code))});
-</script></body></html>
+let U,off,RAW=new Map(),BK=new Map(),ACC=new Map(),ids=new Map(),banner='';
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ref=(...p)=>doc(db,'tournaments',...p),val=s=>($(s)?.value||'').trim();
+const CAT={CS:'cs',Custom:'cu','Lone Wolf':'lw'},NAME={cs:'CS',cu:'Custom',lw:'Lone Wolf'};
+const pad=n=>String(n).padStart(2,'0'),N=fid=>ids.get(fid)??(ids.set(fid,ids.size+1),ids.size),F=n=>[...ids].find(x=>x[1]==n)?.[0];
+STATE.history=[];STATE.selPlayers=new Set();STATE.ntTitle='';STATE.ntMsg='';STATE.addType='Free';PLAYERS.length=0;TOURNEYS=[];
+async function load(docs){const L=[];PLAYERS.length=0;ACC.clear();RAW.clear();const P=new Map();
+for(const d of docs){const t=d.data(),id=d.id;RAW.set(id,t);const[b,c,r]=await Promise.all([getDocs(collection(db,'tournaments',id,'bookings')),getDocs(collection(db,'tournaments',id,'contacts')),getDoc(ref(id,'room','info'))]),C={};c.forEach(x=>C[x.id]=x.data());
+const list=b.docs.map(x=>({acc:x.id,...x.data(),ph:C[x.id]?.ph||''}));BK.set(id,list);const n=N(id),at=new Date(t.at||Date.now());
+if(r.exists())STATE.rooms[n]={id:h(r.data().room),pw:h(r.data().pass),published:true};else delete STATE.rooms[n];
+L.push({id:n,name:h(t.title),type:t.type==='paid'?'Paid':t.type==='practice'?'Practice':'Free',game:NAME[t.cat]||h(t.mode),fee:+t.fee||0,prize:+t.prize||0,date:`${at.getFullYear()}-${pad(at.getMonth()+1)}-${pad(at.getDate())}`,time:`${pad(at.getHours())}:${pad(at.getMinutes())}`,at:+at,slots:+t.slots||1,filled:list.length,status:t.done||t.closed?'Completed':+at<=Date.now()?'Live':'Upcoming'});
+for(const k of list)for(const[i,p]of(k.pl||[]).entries()){const key=String(p.uid);let x=P.get(key);if(!x){x={uid:h(key),ign:h(p.name),mobile:i?'—':h(k.ph),state:'—',joined:0,bookings:0,status:'active',wallet:0};P.set(key,x);PLAYERS.push(x)}x.joined++;if(!i)x.bookings++;ACC.set(x.uid,k.acc)}}
+TOURNEYS=L;if($('#modal').hidden&&route!=='add')render()}
+const reload=async()=>load((await getDocs(query(collection(db,'tournaments'),orderBy('ts','desc')))).docs);
+VIEWS.overview=()=>{const all=[...BK.entries()].filter(([k])=>RAW.has(k)).flatMap(x=>x[1]),r=STATE.ovRange,since=r==='all'?0:Date.now()-({today:1,'7d':7,'1m':30}[r])*864e5,c=s=>TOURNEYS.filter(t=>t.status===s).length,B=all.filter(x=>(x.ts?.toMillis?.()||0)>since).length;
+return `<div class="pagehead"><div><h1>Overview <span class="gold-text">dashboard</span></h1><p>Aapke database ka asli data. "—" wala data abhi jama nahi hota.</p></div><div class="row">${seg(Object.entries(RANGE_LBL),r,'ovRange')}</div></div>
+<div class="grid g-kpi">${kpi('Booked players',PLAYERS.length,'','◉','#d4af37','all time')}${kpi('Daily login','—','','⏻','#22d3c5')}${kpi('Active players','—','','⚡','#3ddc84')}${kpi('New registrations','—','','＋','#8b5cf6')}${kpi('Total tournaments',TOURNEYS.length,'','⚑','#d4af37','all time')}</div>
+<div class="grid g-kpi" style="margin-top:14px">${kpi('Upcoming tournaments',c('Upcoming'),'','⏱','#3ddc84')}${kpi('Live tournaments',c('Live'),'','●','#ff4d5e')}${kpi('Completed tournaments',c('Completed'),'','✓','#b9b4a2')}${kpi('Bookings',B,'','⇄','#ffb020','in period')}${kpi('Full slots',TOURNEYS.filter(t=>t.filled>=t.slots).length,'','▦','#f6e27a')}</div>
+<div class="grid g-2" style="margin-top:14px">${card('Booking activity · 7 days','<div class="chartbox tall"><canvas id="cReal"></canvas></div>')}${card('Upcoming &amp; live tournaments',`<div class="list">${TOURNEYS.filter(t=>t.status!=='Completed').slice(0,5).map(t=>`<div class="li"><div class="grow"><b>${t.name}</b><small>${t.game} · ${t.date} · ${t.time}</small></div><div style="width:150px">${fillBar(t.filled,t.slots)}</div></div>`).join('')||'Koi match nahi'}</div>`,{glow:true})}</div>`};
+chartsOverview=()=>{const all=[...BK.values()].flat(),D=[...Array(7)].map((_,i)=>new Date(Date.now()-(6-i)*864e5));mkChart('cReal',{type:'line',data:{labels:D.map(d=>d.toLocaleDateString('en-IN',{weekday:'short'})),datasets:[{data:D.map(d=>all.filter(x=>x.ts?.toDate?.().toDateString()===d.toDateString()).length),borderColor:'#f6e27a',backgroundColor:'rgba(246,226,122,.18)',fill:true,tension:.4}]},options:chartBase})};
+for(const k of['release','results']){const o=VIEWS[k];VIEWS[k]=()=>TOURNEYS.some(t=>k==='release'?t.status!=='Completed':t.status!=='Upcoming')?o():'<div class="empty">Abhi koi match nahi hai.</div>'}
+const SAMPLE=['pnl','analytics','results','requests','rewards','team','settings'];
+for(const k of SAMPLE){const o=VIEWS[k];VIEWS[k]=()=>`<div class="card" style="border-color:#ffb020;color:#ffb020;margin-bottom:14px"><b>SAMPLE DATA.</b> Ye page abhi Firebase se juda nahi hai. Numbers nakli hain aur kuch save nahi hota.</div>`+o()}
+const acc=()=>{const t=STATE.ntTarget;if(t==='selected'||t==='search')return PLAYERS.filter(p=>STATE.selPlayers.has(p.ign)).map(p=>ACC.get(p.uid));const name=val('#ntTour').split(' · ')[0];return TOURNEYS.filter(x=>t==='participants'||t==='joined'?x.name===h(name)||x.name===name:t==='upcoming'?x.status==='Upcoming':true).flatMap(x=>(BK.get(F(x.id))||[]).map(b=>b.acc))};
+async function notify(list,title,x){const u=[...new Set(list.filter(Boolean))],r=await Promise.allSettled(u.map(id=>addDoc(collection(db,'users',id,'notifs'),{title,x,from:U.uid,ts:serverTimestamp()})));return[r.filter(y=>y.status==='fulfilled').length,u.length]}
+const roomSel=()=>{const L=TOURNEYS.filter(t=>t.status!=='Completed').sort((a,b)=>a.at-b.at);return L.find(t=>t.id===STATE.relSel)||L[0]};
+const A={
+async saveTourney(){const type=STATE.addType||'Free',g=STATE.addGame||'Squad',at=new Date(val('#fDate')+'T'+val('#fTime')).getTime(),title=val('#fName');if(type==='Paid')return toast('Paid tournament abhi band hai. Free ya Practice chunein');if(!title||!(at>Date.now()))return toast('Naam aur aage ka time daalein');
+const o={title,type:type.toLowerCase(),cat:CAT[g]||'br',mode:g==='Lone Wolf'?'Solo':CAT[g]?'Squad':g,at,slots:+val('#fSlots'),fee:0,prize:type==='Free'?+val('#fPrize')||0:0,prizes:type==='Practice'?'':[1,2,3].map(i=>i+'. ₹'+val('#pz'+i)).join('\n'),rules:val('#fRules'),matches:1,done:false,owner:U.uid,oname:'TRINETRA ESPORTS',ts:serverTimestamp()};if(banner)o.banner=banner;
+await addDoc(collection(db,'tournaments'),o);banner='';toast('Tournament publish ho gaya');go('tmanage');await reload()},
+async roomPublish(){const t=roomSel(),room=val('#rId'),pass=val('#rPw');if(!t||!room||!pass)return toast('Room ID aur password dono daalein');const id=F(t.id),old=STATE.rooms[t.id];await setDoc(ref(id,'room','info'),{room,pass});const log=(await getDoc(ref(id,'secret','roomlog'))).data()?.list||[];await setDoc(ref(id,'secret','roomlog'),{list:[...log,{at:Date.now(),by:U.uid,room,pass}].slice(-20)});const[a,b]=await notify(BK.get(id).map(x=>x.acc),old?'Room info update':'Room info aa gayi',RAW.get(id).title);await reload();toast(`Publish ho gaya · ${a}/${b} ko notification`)},
+async roomNotify(){const t=roomSel(),[a,b]=await notify(BK.get(F(t.id)).map(x=>x.acc),'Room info update',RAW.get(F(t.id)).title);toast(`${a}/${b} ko bheja`)},
+async tmPlayers(v){const L=BK.get(F(v))||[];openModal('Players',`<div class="tbl-wrap"><table><tr><th>Team</th><th>UID · naam</th><th>Mobile</th></tr>${L.map(b=>`<tr><td>${h(b.team)}</td><td>${(b.pl||[]).map(p=>h(p.uid)+' · '+h(p.name)).join('<br>')}</td><td>${h(b.ph)}</td></tr>`).join('')||'<tr><td colspan="3">Koi booking nahi</td></tr>'}</table></div>`,'<button class="btn" data-act="closeModal">Close</button>')},
+async tmSave(v){const id=F(v),at=new Date(val('#eDate')+'T'+val('#eTime')).getTime(),o={title:val('#eName'),at,slots:+val('#eSlots')};if(!o.title||!at||!(o.slots>0))return toast('Sahi details bharein');if(RAW.get(id).type!=='paid')o.prize=+val('#ePrize')||0;await updateDoc(ref(id),o);closeModal();await reload();toast('Update ho gaya')},
+async tmClose(v){await updateDoc(ref(F(v)),{closed:true});await reload();toast('Booking close ho gayi')},
+async tmDeleteOk(v){const id=F(v);if(RAW.get(id).type==='paid'){closeModal();return toast('Paid match purane panel se hataiye, taaki refund ho')}await deleteDoc(ref(id,'room','info'));await deleteDoc(ref(id));closeModal();await reload();toast('Delete ho gaya')},
+async ntSend(){const t=val('#ntTitle'),m=val('#ntMsg'),L=acc();if(!t||!m)return toast('Title aur message likhein');if(!L.length)return toast('Koi player nahi mila');const[a,b]=await notify(L,t,m);STATE.history.unshift({t:h(t),who:a+'/'+b+' players',when:'Abhi'});STATE.ntTitle=STATE.ntMsg='';render();toast(`Bheja: ${a}/${b}`)},
+async saveLink(v){const x=val('#linkIn');if(x&&!x.startsWith('https://'))return toast('Link https:// se shuru ho');await setDoc(doc(db,'settings','links'),{[{YouTube:'yt',Instagram:'ig',Discord:'dc',WhatsApp:'wa'}[v]]:x},{merge:true});STATE.social[v]=h(x);closeModal();render();toast('Link save ho gaya')},
+saveSocial(){toast('Har link "Edit link" se turant save hota hai')},
+pBlock(){toast('Block abhi juda nahi hai. Iske liye Rules update chahiye')},
+exportPlayers(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['UID,Name,Mobile,Joined\n'+PLAYERS.map(p=>[p.uid,p.ign,p.mobile,p.joined].map(x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='players.csv';a.click()}};
+A.roomRepublish=A.roomPublish;
+window.addEventListener('click',async e=>{if(e.target.closest('#bellBtn')){e.stopImmediatePropagation();return go('notify')}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+if(A[a]){e.stopImmediatePropagation();b.disabled=true;try{await A[a](b.dataset.v)}catch(x){toast('Nahi hua: '+(x.code||x.message))}b.disabled=false}
+else if(SAMPLE.includes(route)&&!/Tab$|Range$|closeModal/.test(a)){e.stopImmediatePropagation();toast('Sample page hai, kuch save nahi hota')}},true);
+document.addEventListener('click',e=>{const u=e.target.closest('.uploader');if(!u||route!=='add')return;const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const i=await createImageBitmap(f.files[0]),c=document.createElement('canvas');c.width=Math.min(800,i.width);c.height=i.height*c.width/i.width;c.getContext('2d').drawImage(i,0,0,c.width,c.height);banner=c.toDataURL('image/jpeg',.7);u.innerHTML='<b>Banner chun liya ✓</b>'};f.click()});
+$('#ali').onclick=()=>{const id=val('#aid');if(!/^\d{12}$/.test(id))return $('#ale').textContent='12 ank ki ID daalein';signInWithEmailAndPassword(auth,id+'@trinetra.app',$('#apw').value).catch(e=>$('#ale').textContent='Login nahi hua: '+e.code)};
+onAuthStateChanged(auth,async u=>{U=u;off?.();$('#lg').style.display=u?'none':'grid';if(!u)return;if(u.email!=='762917802045@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
+const l=(await getDoc(doc(db,'settings','links'))).data()||{};for(const[k,x]of[['YouTube','yt'],['Instagram','ig'],['Discord','dc'],['WhatsApp','wa']])STATE.social[k]=h(l[x]||'');
+off=onSnapshot(query(collection(db,'tournaments'),orderBy('ts','desc')),s=>load(s.docs).catch(e=>toast(e.code)),e=>toast(e.code))});
+render();
+</script>
+</body>
+</html>
