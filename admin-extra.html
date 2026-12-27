@@ -23,7 +23,8 @@ $('psave').onclick=async()=>{const d={upi:$('upi').value.trim()},f=$('qr').files
 $('rsave').onclick=async()=>{const t=$('tid').value,rid=$('rid').value.trim(),pass=$('rpass').value.trim();if(!t||!rid||!pass)return say('Match, ID aur password daalein');try{await setDoc(doc(db,'rooms',t),{rid,pass,at:serverTimestamp()});say('Book karne walon ko dikhne laga ✔')}catch(e){fail(e)}};
 const decide=(utr,ok)=>runTransaction(db,async x=>{const r=doc(db,'payments',utr),d=(await x.get(r)).data();if(d.status!=='pending')throw Error('Pehle hi ho chuka');x.update(r,{status:ok?'approved':'rejected'});if(ok)x.update(doc(db,'wallets',d.uid),{bal:increment(d.amt)})}).then(()=>say('Ho gaya ✔'),fail);
 onAuthStateChanged(auth,async u=>{subs.forEach(s=>s());subs=[];$('panel').hidden=true;$('login').hidden=!!u;if(!u)return;
- if(!(await getDoc(doc(db,'admins',u.uid))).exists()){say('Ye account admin nahi hai. Iski UID: '+u.uid);return signOut(auth)}
+ const owner=u.emailVerified&&u.email==='lodhikrishnkumar197@gmail.com';
+ if(!owner&&!(await getDoc(doc(db,'admins',u.uid))).exists()){say('Ye account admin nahi hai. Iski UID: '+u.uid);return signOut(auth)}
  $('panel').hidden=false;say('');
  for(const[id,f]of[['banner',d=>{$('btitle').value=d.title||'';$('bdet').value=d.details||''}],['pay',d=>{$('upi').value=d.upi||'';$('qrv').src=d.qr||''}]])f((await getDoc(doc(db,'settings',id))).data()||{});
  subs.push(onSnapshot(collection(db,'tournaments'),s=>{const old=$('tid').value;$('tid').replaceChildren(...s.docs.filter(d=>!d.data().done).map(d=>new Option(d.data().title,d.id)));if(old)$('tid').value=old},fail));
