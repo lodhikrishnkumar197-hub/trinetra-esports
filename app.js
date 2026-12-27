@@ -1,5 +1,5 @@
 import{auth,db}from"./firebase.js";
-import{GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{doc,getDoc,setDoc,updateDoc,serverTimestamp,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m,val=id=>$(id).value.trim();
 const ERR={'auth/email-already-in-use':'Is number se account hai, Login dabayein','auth/invalid-credential':'Number ya password galat hai','auth/unauthorized-domain':'Firebase me apna GitHub domain jodein','auth/operation-not-allowed':'Firebase me ye login Enable karein'};
@@ -8,17 +8,24 @@ function creds(){const m=val('m'),p=$('p').value;if(!/^[6-9]\d{9}$/.test(m))retu
 $('gg').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
 $('in').onclick=()=>{const c=creds();if(c)signInWithEmailAndPassword(auth,...c).catch(fail)};
 $('up').onclick=()=>{const c=creds();if(c)createUserWithEmailAndPassword(auth,...c).catch(fail)};
-$('out').onclick=()=>signOut(auth);
+$('out').onclick=()=>{if(confirm('Sign out karna hai?'))signOut(auth)};
+const paint=(u,d)=>{const n=d.name||'Player',m=(u.email||'').endsWith('@mobile.trinetra.app')?u.email.split('@')[0]:'';$('av').textContent=n[0].toUpperCase();$('pname').textContent=$('sname').textContent=n;$('ptag').textContent=d.ign?'@'+d.ign:'';$('pphone').textContent=m?'+91 '+m:u.email||'';$('prole').textContent=d.role?'Role · '+d.role:'';$('smail').textContent=m?'Nahi joda':u.email||'';$('smob').textContent=m?'••••••'+m.slice(-4):'Nahi joda'};
+const hasPw=()=>auth.currentUser.providerData.some(p=>p.providerId==='password');
+$('cpw').onclick=()=>hasPw()?view('pp'):say('Google login me password Google se badalta hai');
+$('pwsave').onclick=async()=>{const u=auth.currentUser,o=$('op').value,n=$('np').value;if(!o||n.length<6)return say('Purana password aur 6+ ka naya password daalein');
+try{await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,o));await updatePassword(u,n);$('op').value=$('np').value='';view('ps');say('Password badal gaya ✔')}catch(e){fail(e)}};
 $('save').onclick=async()=>{const name=val('name'),ign=val('ign'),ff=val('ff');if(!name||!ign||!/^\d{6,12}$/.test(ff))return say('Naam, game naam aur sahi UID daalein');
-try{await updateDoc(doc(db,'users',auth.currentUser.uid),{name,ign,ffuid:ff});say('Profile save ho gayi ✔')}catch(e){fail(e)}};
-onAuthStateChanged(auth,async u=>{$('gate').hidden=!!u;if(!u){$('prof').hidden=true;goHome()}$('adm').hidden=true;say('');if(!u)return;
+const u=auth.currentUser,ref=doc(db,'users',u.uid),role=$('role').value;
+try{await updateDoc(ref,{name,ign,ffuid:ff})}catch(e){return fail(e)}
+try{await updateDoc(ref,{role});paint(u,{name,ign,role});say('Profile save ho gayi ✔')}catch(e){paint(u,{name,ign});say('Profile save hui, par role ke liye Firestore rules update karne honge')}};
+onAuthStateChanged(auth,async u=>{$('boot').hidden=true;$('gate').hidden=!!u;view('pv');$('op').value=$('np').value='';if(!u){$('prof').hidden=true;goHome()}$('adm').hidden=true;say('');if(!u)return;
 try{const ref=doc(db,'users',u.uid);let s=await getDoc(ref);
 if(!s.exists()){const mob=(u.email||'').endsWith('@mobile.trinetra.app');await setDoc(ref,{name:u.displayName||'',phone:mob?u.email.split('@')[0]:'',email:mob?'':u.email,method:mob?'mobile':'google',blocked:false,ts:serverTimestamp()});s=await getDoc(ref)}
-const d=s.data();$('name').value=d.name||'';$('ign').value=d.ign||'';$('ff').value=d.ffuid||'';$('uid').textContent=u.uid;$('hello').textContent=d.blocked?'Aapka account block hai':'Login ho gaya ✔';
+const d=s.data();paint(u,d);$('role').value=d.role||'';$('name').value=d.name||'';$('ign').value=d.ign||'';$('ff').value=d.ffuid||'';$('uid').textContent=u.uid;$('hello').textContent=d.blocked?'Aapka account block hai':'Login ho gaya ✔';
 $('adm').hidden=!(await getDoc(doc(db,'admins',u.uid))).exists()}catch(e){fail(e)}});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let T=[],stop;
-const showProfile=()=>{$('home').hidden=true;$('list').hidden=true;$('prof').hidden=false;scrollTo(0,0)};
+const showProfile=()=>{$('home').hidden=true;$('list').hidden=true;$('prof').hidden=false;view('pv');document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',i===4))};
 document.querySelectorAll('#nav button')[4].onclick=showProfile;document.querySelector('header [aria-label="Profile"]').onclick=showProfile;
 window.draw=()=>{const br=mode==='br',chips=(a,cur,v)=>`<div class="tabs">${a.map(x=>`<button class="${x===cur?'gold':''}" onclick="${v}='${x}';draw()">${x}</button>`).join('')}</div>`;
 const status=t=>t.done?'Closed':t.at<=Date.now()?'Live':'Upcoming',L=T.filter(t=>t.cat===mode&&(!br||t.mode===sub)&&status(t)===st);
