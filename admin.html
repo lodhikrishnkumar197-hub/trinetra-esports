@@ -880,7 +880,7 @@ render();
  <div id="lg" style="position:fixed;inset:0;z-index:80;background:#0a0a0c;display:grid;place-items:center"><div class="card glow" style="width:360px"><h1 class="display">Trinetra <span class="gold-text">Admin</span></h1><input class="input" id="aid" maxlength="12" placeholder="12 ank ki Admin ID" style="margin:14px 0 10px"><input class="input" id="apw" type="password" placeholder="Password"><button class="btn gold" id="ali" style="margin-top:12px;width:100%">Login</button><p id="ale" class="small" style="margin-top:8px;color:#ff7a86"></p></div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{initializeAuth,browserSessionPersistence,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{initializeAuth,browserSessionPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 // admin aur player dono ab EK hi database par
 const app=initializeApp({apiKey:"AIzaSyBe52Ea7mFVEXzlZjwggGqtq9VrFW8-9Ao",authDomain:"trinetra-esports-d9502.firebaseapp.com",projectId:"trinetra-esports-d9502",storageBucket:"trinetra-esports-d9502.firebasestorage.app",messagingSenderId:"688424586989",appId:"1:688424586989:web:7c34d5effd82d9ee3a06e4"},'adm'),auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app);
@@ -1044,9 +1044,14 @@ document.addEventListener('keydown',e=>{if(e.target.id==='globalSearch'&&e.key==
 
 /* ---------- login ---------- */
 $('#lo').onclick=async()=>{if(!confirm('Log out karein?'))return;await signOut(auth);location.reload()};
-$('#ali').onclick=()=>{const id=val('#aid');if(!/^\d{12}$/.test(id))return $('#ale').textContent='12 ank ki ID daalein';signInWithEmailAndPassword(auth,id+'@trinetra.app',$('#apw').value).catch(e=>$('#ale').textContent='Login nahi hua: '+e.code)};
+$('#ali').onclick=async()=>{const id=val('#aid'),pw=$('#apw').value;if(!/^\d{12}$/.test(id))return $('#ale').textContent='12 ank ki ID daalein';
+ $('#ale').textContent='';try{await signInWithEmailAndPassword(auth,id+'@trinetra.app',pw)}catch(e){let err=e;
+  // pehli baar: sahi ID aur password ho to admin account khud ban jata hai
+  const x=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(id==='886167611056'&&x==='e42a007f96151711cb9c55a70f8887e4d3d1373eb362646257904eda16965c30')try{await createUserWithEmailAndPassword(auth,id+'@trinetra.app',pw);return}catch(c){err=c}
+  $('#ale').textContent='Login nahi hua: '+err.code}};
 onAuthStateChanged(auth,async u=>{U=u;subs.forEach(s=>s());subs=[];D=EMPTY();$('#lg').style.display=u?'none':'grid';if(!u)return;
- if(u.email!=='762917802045@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
+ if(u.email!=='886167611056@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
  $('#apw').value='';
  for(const c in D)subs.push(onSnapshot(collection(db,c),s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));refresh()},e=>toast(c+': '+e.code)));
  try{const get=async n=>(await getDoc(doc(db,'settings',n))).data()||{},[l,p,b]=await Promise.all([get('links'),get('pay'),get('banner')]);
