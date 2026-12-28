@@ -1,12 +1,12 @@
 import{auth,db}from"./firebase.js";
 import{creditRef}from"./features.js";
 import{GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{doc,getDoc,setDoc,updateDoc,serverTimestamp,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{doc,getDoc,setDoc,updateDoc,serverTimestamp,collection,onSnapshot,writeBatch}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m,val=id=>$(id).value.trim();
 const ERR={'auth/email-already-in-use':'Is number se account hai, Login dabayein','auth/invalid-credential':'Number ya password galat hai','auth/unauthorized-domain':'Firebase me apna GitHub domain jodein','auth/operation-not-allowed':'Firebase me ye login Enable karein'};
 const fail=e=>say(ERR[e.code]||'Nahi hua: '+e.code);
 function creds(){const m=val('m'),p=$('p').value;if(!/^[6-9]\d{9}$/.test(m))return say('Sahi 10 ank ka number daalein');if(p.length<6)return say('Password 6 se chhota hai');say('');return[m+'@mobile.trinetra.app',p]}
-$('gg').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+$('gg').onclick=()=>signInWithPopup(auth,Object.assign(new GoogleAuthProvider(),{customParameters:{prompt:'select_account'}})).catch(fail);
 $('in').onclick=()=>{const c=creds();if(c)signInWithEmailAndPassword(auth,...c).catch(fail)};
 $('up').onclick=()=>{const c=creds();if(c)createUserWithEmailAndPassword(auth,...c).catch(fail)};
 $('out').onclick=()=>{if(confirm('Sign out karna hai?'))signOut(auth)};
@@ -21,8 +21,12 @@ try{await updateDoc(ref,{name,ign,ffuid:ff})}catch(e){return fail(e)}
 try{await updateDoc(ref,{role});paint(u,{name,ign,role});say('Profile save ho gayi ✔')}catch(e){paint(u,{name,ign});say('Profile save hui, par role ke liye Firestore rules update karne honge')}};
 onAuthStateChanged(auth,async u=>{$('boot').hidden=true;$('gate').hidden=!!u;view('pv');$('op').value=$('np').value='';if(!u){$('prof').hidden=true;goHome()}$('adm').hidden=true;say('');if(!u)return;
 try{const ref=doc(db,'users',u.uid);let s=await getDoc(ref);
-if(!s.exists()){const mob=(u.email||'').endsWith('@mobile.trinetra.app');await setDoc(ref,{name:u.displayName||'',phone:mob?u.email.split('@')[0]:'',email:mob?'':u.email,method:mob?'mobile':'google',blocked:false,ts:serverTimestamp()});await creditRef(u.uid);s=await getDoc(ref)}
-const d=s.data();paint(u,d);$('role').value=d.role||'';$('name').value=d.name||'';$('ign').value=d.ign||'';$('ff').value=d.ffuid||'';$('uid').textContent=u.uid;$('hello').textContent=d.blocked?'Aapka account block hai':'Login ho gaya ✔';
+if(!s.exists()){const mob=(u.email||'').endsWith('@mobile.trinetra.app');let did;try{did=localStorage.getItem('tnd');if(!did){did=Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('tnd',did)}}catch{}
+if(!did){await signOut(auth);return alert('Normal browser (Chrome) me kholein')}
+const dev=await getDoc(doc(db,'devices',did));
+if(dev.exists()&&dev.data().uid!==u.uid){await u.delete().catch(()=>signOut(auth));return alert('Is mobile par pehle se ek account hai. Usi se login karein.')}
+const nb=writeBatch(db);if(!dev.exists())nb.set(doc(db,'devices',did),{uid:u.uid,at:serverTimestamp()});nb.set(ref,{device:did,name:u.displayName||'',phone:mob?u.email.split('@')[0]:'',email:mob?'':u.email,method:mob?'mobile':'google',blocked:false,ts:serverTimestamp()});await nb.commit();await creditRef(u.uid);s=await getDoc(ref)}
+const d=s.data();if(d.blocked){await signOut(auth);return alert('Aapka account block hai')}paint(u,d);$('role').value=d.role||'';$('name').value=d.name||'';$('ign').value=d.ign||'';$('ff').value=d.ffuid||'';$('uid').textContent=u.uid;$('hello').textContent=d.blocked?'Aapka account block hai':'Login ho gaya ✔';
 $('adm').hidden=!(await getDoc(doc(db,'admins',u.uid))).exists()}catch(e){fail(e)}});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let T=[],stop;
