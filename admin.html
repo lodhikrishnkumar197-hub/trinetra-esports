@@ -881,7 +881,7 @@ render();
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{initializeAuth,browserSessionPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,doc,getDoc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,doc,getDoc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,runTransaction,getDocs}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 // admin aur player dono ab EK hi database par
 const app=initializeApp({apiKey:"AIzaSyBe52Ea7mFVEXzlZjwggGqtq9VrFW8-9Ao",authDomain:"trinetra-esports-d9502.firebaseapp.com",projectId:"trinetra-esports-d9502",storageBucket:"trinetra-esports-d9502.firebasestorage.app",messagingSenderId:"688424586989",appId:"1:688424586989:web:7c34d5effd82d9ee3a06e4"},'adm'),auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app);
 
@@ -1075,6 +1075,19 @@ window.addEventListener('click',async e=>{if(e.target.closest('#bellBtn')){e.sto
 document.addEventListener('keydown',e=>{if(e.target.id==='globalSearch'&&e.key==='Enter'){STATE.pSearch=e.target.value.trim();e.target.blur();go('players')}});
 
 /* ---------- login ---------- */
+// purane account aur unka data hatana (tournament, poster, payment details, codes bachte hain)
+const oS=VIEWS.settings;VIEWS.settings=()=>oS()+`<section class="card" style="margin-top:14px"><h3>Purane account hatao</h3><p class="muted" style="margin:8px 0">Sab players, wallet balance, booking, request, history aur chat hamesha ke liye delete honge.</p><button class="btn danger" id="wipe">Sab purane account hatao</button></section>`;
+document.addEventListener('click',async e=>{const btn=e.target.closest('#wipe');if(!btn)return;
+ const total=D.users.reduce((s,u)=>s+wal(u.id),0);
+ if(prompt(`${D.users.length} account hatenge. Unke wallet me kul ₹${total} hai, wo bhi mit jayega. Wapas nahi aayega.\nPakka ho to DELETE likhein:`)!=='DELETE')return;
+ btn.disabled=true;btn.textContent='Hata raha hai...';
+ try{await setDoc(doc(db,'settings','app'),{resetAt:Date.now()});
+  const me=auth.currentUser.uid;
+  for(const u of (await getDocs(collection(db,'users'))).docs){for(const n of (await getDocs(collection(db,'users',u.id,'notifs'))).docs)await deleteDoc(doc(db,'users',u.id,'notifs',n.id));if(u.id!==me)await deleteDoc(doc(db,'users',u.id))}
+  for(const c of ['devices','phones','wallets','bookings','counters','payments','withdrawals','earnings','redemptions','referrals','chat'])for(const d of (await getDocs(collection(db,c))).docs)await deleteDoc(doc(db,c,d.id));
+  alert('Purane account hat gaye ✔')}
+ catch(err){alert('Poora nahi hua: '+(err.code||err.message)+'. Naye rules publish karke dubara dabayein.')}
+ btn.disabled=false;btn.textContent='Sab purane account hatao'});
 $('#lo').onclick=async()=>{if(!confirm('Log out karein?'))return;await signOut(auth);location.reload()};
 $('#ali').onclick=async()=>{const id=val('#aid'),pw=$('#apw').value;if(!/^\d{12}$/.test(id))return $('#ale').textContent='12 ank ki ID daalein';
  $('#ale').textContent='';try{await signInWithEmailAndPassword(auth,id+'@trinetra.app',pw)}catch(e){let err=e;
