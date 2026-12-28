@@ -62,7 +62,8 @@ async function act(a,el){
  if(a==='send'){const text=$('ct').value.trim();if(!text)return;$('ct').value='';
   await addDoc(collection(db,'chat'),{uid:me.uid,name:$('pname').textContent.slice(0,40),text,at:serverTimestamp()})}
  if(a==='go')return openPage(el.dataset.v);
- if(a==='join'){const id=el.dataset.v,fee=T[id]?.fee||0;
+ if(a==='join'){const id=el.dataset.v,fee=T[id]?.fee||0,p=window.profile||{};
+  if(!(p.name&&p.ign&&p.ffuid&&p.phone)){document.querySelectorAll('#nav button')[4].click();view('pe');return say('Pehle naam, game naam, UID aur mobile save karein')}
   if(fee&&total()<fee){openPage('cash');return say('Wallet me ₹'+fee+' chahiye')}
   if(fee&&!confirm('Entry fee ₹'+fee+' wallet se kategi. Book karein?'))return;el.disabled=true;
   try{await runTransaction(db,async x=>{const wr=doc(db,'wallets',me.uid),w=(await x.get(wr)).data();
