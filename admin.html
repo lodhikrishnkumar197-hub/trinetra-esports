@@ -234,7 +234,7 @@ td .sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
     <div class="grp">Players</div>
     <button class="nav" data-route="players"><span class="ic">◉</span>Player Management</button> <button class="nav" data-route="requests"><span class="ic">⇄</span>Request Management</button> <button class="nav" data-route="notify"><span class="ic">✉</span>Send Notification</button> <button class="nav" data-route="rewards"><span class="ic">★</span>Rewards Management</button> <button class="nav" data-route="team"><span class="ic">⚇</span>Team Finder</button>
     <div class="grp">System</div>
-    <button class="nav" data-route="social"><span class="ic">⌁</span>Social Media Settings</button> <button class="nav" data-route="settings"><span class="ic">⚙</span>Admin Settings</button>
+    <button class="nav" data-route="social"><span class="ic">⌁</span>Social Media Settings</button> <button class="nav" data-route="settings"><span class="ic">⚙</span>Admin Settings</button> <button class="nav" data-route="payment"><span class="ic">▣</span>Payment Details</button>
     <div class="side-foot">
      <b>● Firebase</b>
      <br>
@@ -923,6 +923,14 @@ async saveLink(v){const x=val('#linkIn');if(x&&!x.startsWith('https://'))return 
 saveSocial(){toast('Har link "Edit link" se turant save hota hai')},
 pBlock(){toast('Block abhi juda nahi hai. Iske liye Rules update chahiye')},
 exportPlayers(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['UID,Name,Mobile,Joined\n'+PLAYERS.map(p=>[p.uid,p.ign,p.mobile,p.joined].map(x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='players.csv';a.click()}};
+/* ---------- payment details (QR + UPI ID) ---------- */
+let PAY={upi:'',qr:''};
+TITLES.payment=['System','Payment Details'];
+VIEWS.payment=()=>`<div class="pagehead"><div><h1>Payment <span class="gold-text">details</span></h1><p>Yahan dala QR aur UPI ID player ke "Add cash" me dikhega.</p></div></div>
+<div class="grid g-half">${card('QR code &amp; UPI ID',`<div class="field"><label>UPI ID</label><input class="input" id="payUpi" placeholder="name@bank" value="${h(PAY.upi)}"></div><div class="field" style="margin-top:14px"><label>QR code</label><div class="uploader" id="payUp"><div><b>QR photo chunein</b>PNG ya JPG</div></div></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gold" data-act="savePay">Save payment details</button></div>`,{glow:true})}${card('Preview',PAY.qr||PAY.upi?`<div style="text-align:center">${PAY.qr?`<img src="${h(PAY.qr)}" alt="QR" style="max-width:240px;width:100%;border-radius:12px;background:#fff">`:''}<p style="margin-top:10px">UPI ID: <b>${h(PAY.upi)||'—'}</b></p></div>`:'<div class="empty">Abhi kuch save nahi hai.</div>')}</div>`;
+document.addEventListener('input',e=>{if(e.target.id==='payUpi')PAY.upi=e.target.value});
+document.addEventListener('click',e=>{if(!e.target.closest('#payUp'))return;const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{const i=await createImageBitmap(f.files[0]),k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);PAY.qr=c.toDataURL('image/jpeg',.9);render()}catch{toast('Ye photo nahi khuli')}};f.click()});
+A.savePay=async()=>{const upi=val('#payUpi');if(!/^[\w.-]+@\w+$/.test(upi))return toast('Sahi UPI ID daalein');if(!PAY.qr)return toast('QR photo chunein');await setDoc(doc(db,'settings','pay'),{upi,qr:PAY.qr},{merge:true});PAY.upi=upi;render();toast('Payment details save ho gayi')};
 A.roomRepublish=A.roomPublish;
 window.addEventListener('click',async e=>{if(e.target.closest('#bellBtn')){e.stopImmediatePropagation();return go('notify')}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
 if(A[a]){e.stopImmediatePropagation();b.disabled=true;try{await A[a](b.dataset.v)}catch(x){toast('Nahi hua: '+(x.code||x.message))}b.disabled=false}
@@ -931,6 +939,7 @@ document.addEventListener('click',e=>{const u=e.target.closest('.uploader');if(!
 $('#ali').onclick=()=>{const id=val('#aid');if(!/^\d{12}$/.test(id))return $('#ale').textContent='12 ank ki ID daalein';signInWithEmailAndPassword(auth,id+'@trinetra.app',$('#apw').value).catch(e=>$('#ale').textContent='Login nahi hua: '+e.code)};
 onAuthStateChanged(auth,async u=>{U=u;off?.();$('#lg').style.display=u?'none':'grid';if(!u)return;if(u.email!=='762917802045@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
 const l=(await getDoc(doc(db,'settings','links'))).data()||{};for(const[k,x]of[['YouTube','yt'],['Instagram','ig'],['Discord','dc'],['WhatsApp','wa']])STATE.social[k]=h(l[x]||'');
+try{const p=(await getDoc(doc(db,'settings','pay'))).data()||{};PAY={upi:p.upi||'',qr:p.qr||''};if(route==='payment')render()}catch(e){toast('Payment details load nahi hui: '+e.code)}
 off=onSnapshot(query(collection(db,'tournaments'),orderBy('ts','desc')),s=>load(s.docs).catch(e=>toast(e.code)),e=>toast(e.code))});
 render();
 </script>

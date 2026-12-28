@@ -1,6 +1,10 @@
 import{auth,db}from"./firebase.js";
 import{onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{doc,getDoc,setDoc,updateDoc,addDoc,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp,writeBatch,increment}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+// QR / UPI ID purane admin panel wale database (686b9) se aata hai
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getFirestore}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const paydb=getFirestore(initializeApp({apiKey:"AIzaSyCskKKU5SmDx9Spyk7HiMec3xTk79Ytg1A",authDomain:"trinetra-esports-686b9.firebaseapp.com",projectId:"trinetra-esports-686b9",appId:"1:348018667542:web:c94a0321c1171960728537"},'paycfg'));
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const say=m=>window.soon(m),img=s=>/^data:image\//.test(s||'')?s:'';
 const ref=new URLSearchParams(location.search).get('ref');
@@ -65,7 +69,7 @@ const watch=(r,f)=>subs.push(onSnapshot(r,f,e=>console.warn(e)));
 onAuthStateChanged(auth,async u=>{subs.forEach(s=>s());Object.values(roomSubs).forEach(s=>s());subs=[];roomSubs={};me=u;mine={};rooms={};window.booked=new Set;W={bal:0,bonus:0};chat=[];closePage();if(!u)return;
  const w=doc(db,'wallets',u.uid);try{if(!(await getDoc(w)).exists())await setDoc(w,{bal:0,bonus:0})}catch(e){console.warn(e)}
  watch(w,s=>{if(s.exists())W=s.data({serverTimestamps:'estimate'});money();render()});
- watch(doc(db,'settings','pay'),s=>{pay=s.data()||{};if(page==='cash')render()});
+ watch(doc(paydb,'settings','pay'),s=>{pay=s.data()||{};if(page==='cash')render()});
  watch(doc(db,'settings','banner'),s=>{banner=s.data()||{};if(img(banner.img)){hero.style.background=`url(${banner.img}) center/cover`;hero.classList.add('custom')}});
  watch(collection(db,'tournaments'),s=>{T={};s.docs.forEach(d=>T[d.id]=d.data());stats();render()});
  watch(query(collection(db,'bookings'),where('uid','==',u.uid)),s=>{s.docs.forEach(d=>{const b=d.data({serverTimestamps:'estimate'});mine[b.tid]=b;window.booked.add(b.tid);
