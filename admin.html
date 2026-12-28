@@ -445,9 +445,9 @@ VIEWS.add = () => {
       <div class="card-h" style="margin-top:18px"><h3><i></i>4 · Tournament details</h3></div>
       <div class="formgrid">
         <div class="field span2"><label>Tournament name</label><input class="input" id="fName" placeholder="Tournament ka naam"></div>
-        <div class="field"><label>Date</label><input class="input" type="date" id="fDate" value="2026-12-28"></div>
+        <div class="field"><label>Date</label><input class="input" type="date" id="fDate" value="${new Date().toLocaleDateString('en-CA')}"></div>
         <div class="field"><label>Time</label><input class="input" type="time" id="fTime" value="20:30"></div>
-        <div class="field"><label>Slots</label><select class="select" id="fSlots"><option>24</option><option selected>48</option><option>50</option><option>100</option></select></div>
+        <div class="field"><label>Slots</label><input class="input" type="number" inputmode="numeric" min="1" max="500" id="fSlots" value="48"></div>
         <div class="field"><label>Banner</label><div class="uploader"><div><b>Upload banner</b>1600 × 600 · PNG or JPG</div></div></div>
         <div class="field span2"><label>Rules</label><textarea class="textarea" id="fRules">No teaming between squads. Max 2 emulator-free accounts. Room ID and password are released 10 minutes before start.</textarea></div>
       </div>
@@ -458,7 +458,7 @@ VIEWS.add = () => {
         <div class="p"><small>Second prize</small><div class="amt">₹3,000</div><input value="3000" ${t==='Practice'?'disabled':''} id="pz2"></div>
         <div class="p"><small>Third prize</small><div class="amt">₹2,000</div><input value="2000" ${t==='Practice'?'disabled':''} id="pz3"></div>
       </div>
-      <div class="field" style="margin-top:14px"><label>Gifts (optional)</label><input class="input" value="Gaming headset for the winning squad, skins voucher for 2nd and 3rd"></div>
+      <div class="field" style="margin-top:14px"><label>Gifts (optional)</label><input class="input" id="fGifts" placeholder="Koi gift ho to likhein"></div>
     </div>
 
     <div class="grid" style="align-content:start">
@@ -466,7 +466,7 @@ VIEWS.add = () => {
         <div class="banner-prev" style="height:200px"><div class="t" id="pvName">Squad Blitz Cup</div><div class="s" id="pvSub">${g.toUpperCase()} · ${t.toUpperCase()}</div></div>
         <div class="stat-row" style="margin-top:12px"><span class="muted">Entry</span><b id="pvFee">${isPaid?'₹50':'Free'}</b></div>
         <div class="stat-row"><span class="muted">Prize pool</span><b id="pvPrize" style="color:#f6e27a">${t==='Practice'?'None':'₹10,000'}</b></div>
-        <div class="stat-row"><span class="muted">Slots</span><b>0 / 48</b></div>
+        <div class="stat-row"><span class="muted">Slots</span><b id="pvSlots">0 / 48</b></div>
         <div class="stat-row"><span class="muted">Starts</span><b id="pvWhen" style="font-size:15px">28 Dec 2026 · 8:30 PM</b></div>`, {glow:true})}
       ${card('Checklist', `<div class="list">
         <div class="li"><div class="ico" style="--acc:#3ddc84">✓</div><div class="grow"><b>Name and date set</b><small>Shown on player match list</small></div></div>
@@ -881,70 +881,176 @@ render();
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{initializeAuth,browserSessionPersistence,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,doc,query,orderBy,onSnapshot,getDoc,getDocs,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyCskKKU5SmDx9Spyk7HiMec3xTk79Ytg1A",authDomain:"trinetra-esports-686b9.firebaseapp.com",projectId:"trinetra-esports-686b9",storageBucket:"trinetra-esports-686b9.firebasestorage.app",messagingSenderId:"348018667542",appId:"1:348018667542:web:c94a0321c1171960728537"},'adm'),auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app);
-let U,off,RAW=new Map(),BK=new Map(),ACC=new Map(),ids=new Map(),banner='';
-const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ref=(...p)=>doc(db,'tournaments',...p),val=s=>($(s)?.value||'').trim();
+import{getFirestore,collection,doc,getDoc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+// admin aur player dono ab EK hi database par
+const app=initializeApp({apiKey:"AIzaSyBe52Ea7mFVEXzlZjwggGqtq9VrFW8-9Ao",authDomain:"trinetra-esports-d9502.firebaseapp.com",projectId:"trinetra-esports-d9502",storageBucket:"trinetra-esports-d9502.firebasestorage.app",messagingSenderId:"688424586989",appId:"1:688424586989:web:7c34d5effd82d9ee3a06e4"},'adm'),auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app);
+
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),val=s=>($(s)?.value||'').trim();
 const CAT={CS:'cs',Custom:'cu','Lone Wolf':'lw'},NAME={cs:'CS',cu:'Custom',lw:'Lone Wolf'};
-const pad=n=>String(n).padStart(2,'0'),N=fid=>ids.get(fid)??(ids.set(fid,ids.size+1),ids.size),F=n=>[...ids].find(x=>x[1]==n)?.[0];
-STATE.history=[];STATE.selPlayers=new Set();STATE.ntTitle='';STATE.ntMsg='';STATE.addType='Free';PLAYERS.length=0;TOURNEYS=[];
-async function load(docs){const L=[];PLAYERS.length=0;ACC.clear();RAW.clear();const P=new Map();
-for(const d of docs){const t=d.data(),id=d.id;RAW.set(id,t);const[b,c,r]=await Promise.all([getDocs(collection(db,'tournaments',id,'bookings')),getDocs(collection(db,'tournaments',id,'contacts')),getDoc(ref(id,'room','info'))]),C={};c.forEach(x=>C[x.id]=x.data());
-const list=b.docs.map(x=>({acc:x.id,...x.data(),ph:C[x.id]?.ph||''}));BK.set(id,list);const n=N(id),at=new Date(t.at||Date.now());
-if(r.exists())STATE.rooms[n]={id:h(r.data().room),pw:h(r.data().pass),published:true};else delete STATE.rooms[n];
-L.push({id:n,name:h(t.title),type:t.type==='paid'?'Paid':t.type==='practice'?'Practice':'Free',game:NAME[t.cat]||h(t.mode),fee:+t.fee||0,prize:+t.prize||0,date:`${at.getFullYear()}-${pad(at.getMonth()+1)}-${pad(at.getDate())}`,time:`${pad(at.getHours())}:${pad(at.getMinutes())}`,at:+at,slots:+t.slots||1,filled:list.length,status:t.done||t.closed?'Completed':+at<=Date.now()?'Live':'Upcoming'});
-for(const k of list)for(const[i,p]of(k.pl||[]).entries()){const key=String(p.uid);let x=P.get(key);if(!x){x={uid:h(key),ign:h(p.name),mobile:i?'—':h(k.ph),state:'—',joined:0,bookings:0,status:'active',wallet:0};P.set(key,x);PLAYERS.push(x)}x.joined++;if(!i)x.bookings++;ACC.set(x.uid,k.acc)}}
-TOURNEYS=L;if($('#modal').hidden&&route!=='add')render()}
-const reload=async()=>load((await getDocs(query(collection(db,'tournaments'),orderBy('ts','desc')))).docs);
-VIEWS.overview=()=>{const all=[...BK.entries()].filter(([k])=>RAW.has(k)).flatMap(x=>x[1]),r=STATE.ovRange,since=r==='all'?0:Date.now()-({today:1,'7d':7,'1m':30}[r])*864e5,c=s=>TOURNEYS.filter(t=>t.status===s).length,B=all.filter(x=>(x.ts?.toMillis?.()||0)>since).length;
-return `<div class="pagehead"><div><h1>Overview <span class="gold-text">dashboard</span></h1><p>Aapke database ka asli data. "—" wala data abhi jama nahi hota.</p></div><div class="row">${seg(Object.entries(RANGE_LBL),r,'ovRange')}</div></div>
-<div class="grid g-kpi">${kpi('Booked players',PLAYERS.length,'','◉','#d4af37','all time')}${kpi('Daily login','—','','⏻','#22d3c5')}${kpi('Active players','—','','⚡','#3ddc84')}${kpi('New registrations','—','','＋','#8b5cf6')}${kpi('Total tournaments',TOURNEYS.length,'','⚑','#d4af37','all time')}</div>
-<div class="grid g-kpi" style="margin-top:14px">${kpi('Upcoming tournaments',c('Upcoming'),'','⏱','#3ddc84')}${kpi('Live tournaments',c('Live'),'','●','#ff4d5e')}${kpi('Completed tournaments',c('Completed'),'','✓','#b9b4a2')}${kpi('Bookings',B,'','⇄','#ffb020','in period')}${kpi('Full slots',TOURNEYS.filter(t=>t.filled>=t.slots).length,'','▦','#f6e27a')}</div>
+const pad=n=>String(n).padStart(2,'0'),ids=new Map(),N=fid=>ids.get(fid)??(ids.set(fid,ids.size+1),ids.size),F=n=>[...ids].find(x=>x[1]==n)?.[0];
+const img=s=>/^data:image\/[\w+]+;base64,[A-Za-z0-9+\/=]+$/.test(s||'')?s:'';
+const ms=x=>x?.toMillis?.()||0,when=x=>ms(x)?new Date(ms(x)).toLocaleString('en-IN'):'Abhi';
+const EMPTY=()=>({users:[],wallets:[],tournaments:[],bookings:[],rooms:[],payments:[],withdrawals:[],earnings:[],redemptions:[],codes:[],chat:[]});
+let U,D=EMPTY(),subs=[],timer,banner='',ACC=new Map(),PAY={upi:'',qr:''},HOME={title:'',details:'',img:''};
+const byId=(c,id)=>D[c].find(x=>x.id===id);
+const pname=uid=>{const u=byId('users',uid);return u?.name||u?.ign||u?.phone||'Player'};
+const wal=uid=>{const w=byId('wallets',uid);return(w?.bal||0)+(w?.bonus||0)};
+STATE.history=[];STATE.selPlayers=new Set();STATE.ntTitle='';STATE.ntMsg='';STATE.addType='Free';STATE.reqTab='add';PLAYERS.length=0;TOURNEYS=[];
+
+/* ---------- live data ---------- */
+function build(){
+ const L=[...D.tournaments].sort((a,b)=>ms(b.ts)-ms(a.ts)).map(t=>{const n=N(t.id),at=new Date(t.at||Date.now());
+  return{id:n,name:h(t.title),type:t.type==='paid'?'Paid':t.type==='practice'?'Practice':'Free',game:NAME[t.cat]||h(t.mode),fee:+t.fee||0,prize:+t.prize||0,date:`${at.getFullYear()}-${pad(at.getMonth()+1)}-${pad(at.getDate())}`,time:`${pad(at.getHours())}:${pad(at.getMinutes())}`,at:+at,slots:+t.slots||1,filled:D.bookings.filter(b=>b.tid===t.id).length,status:t.done||t.closed?'Completed':+at<=Date.now()?'Live':'Upcoming'}});
+ TOURNEYS=L;
+ for(const k in STATE.rooms)delete STATE.rooms[k];
+ for(const r of D.rooms)if(ids.has(r.id))STATE.rooms[ids.get(r.id)]={id:h(r.rid),pw:h(r.pass),published:true};
+ PLAYERS.length=0;ACC=new Map();const seen=new Set(),names=new Set();
+ for(const u of D.users){let code=/^\d{6,12}$/.test(u.ffuid||'')&&!seen.has(u.ffuid)?u.ffuid:u.id.slice(0,10);seen.add(code);
+  let ign=u.ign||u.name||u.phone||'Player';if(names.has(ign))ign+=' '+u.id.slice(0,4);names.add(ign);
+  const n=D.bookings.filter(b=>b.uid===u.id).length;
+  PLAYERS.push({uid:h(code),ign:h(ign),mobile:h(u.phone||u.email||'—'),state:'—',joined:n,bookings:n,status:u.blocked?'blocked':'active',wallet:wal(u.id)});ACC.set(h(code),u.id)}
+}
+function refresh(){clearTimeout(timer);timer=setTimeout(()=>{build();const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&$('#view').contains(document.activeElement);
+ const n=D.payments.filter(x=>x.status==='pending').length+D.withdrawals.filter(x=>x.status==='pending').length;
+ $('#bellBtn').innerHTML='🔔'+(n?`<span class="dot">${n}</span>`:'');
+ if($('#modal').hidden&&route!=='add'&&!typing)render()},80)}
+
+/* ---------- views ---------- */
+const head=(a,b,p,r='')=>`<div class="pagehead"><div><h1>${a} <span class="gold-text">${b}</span></h1><p>${p}</p></div><div class="row">${r}</div></div>`;
+const table=(cols,rows)=>rows.length?`<div class="tbl-wrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<div class="empty">Abhi kuch nahi hai.</div>';
+const badge=s=>`<span class="badge ${s==='pending'?'b-pend':s==='rejected'?'b-bad':'b-ok'}">${h(s)}</span>`;
+const sum=(a,f=x=>x.amt)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const newest=a=>[...a].sort((x,y)=>(ms(y.at)||Date.now())-(ms(x.at)||Date.now()));
+const since=r=>r==='all'?0:r==='today'?new Date().setHours(0,0,0,0):Date.now()-({yesterday:2,'7d':7,'1m':30}[r]||7)*864e5;
+
+VIEWS.overview=()=>{const r=STATE.ovRange,s=since(r),c=x=>TOURNEYS.filter(t=>t.status===x).length;
+return head('Overview','dashboard','Aapke database ka asli data.',seg(Object.entries(RANGE_LBL),r,'ovRange'))+
+`<div class="grid g-kpi">${kpi('Players',PLAYERS.length,'','◉','#d4af37','total')}${kpi('New players',D.users.filter(u=>ms(u.ts)>=s).length,'','＋','#8b5cf6','in period')}${kpi('Bookings',D.bookings.filter(b=>ms(b.at)>=s).length,'','⇄','#ffb020','in period')}${kpi('Pending requests',[...D.payments,...D.withdrawals].filter(x=>x.status==='pending').length,'','₹','#ff4d5e')}${kpi('Total tournaments',TOURNEYS.length,'','⚑','#d4af37')}</div>
+<div class="grid g-kpi" style="margin-top:14px">${kpi('Upcoming',c('Upcoming'),'','⏱','#3ddc84')}${kpi('Live',c('Live'),'','●','#ff4d5e')}${kpi('Completed',c('Completed'),'','✓','#b9b4a2')}${kpi('Full slots',TOURNEYS.filter(t=>t.filled>=t.slots).length,'','▦','#f6e27a')}${kpi('Player wallets',inr(sum(D.wallets,w=>(w.bal||0)+(w.bonus||0))),'','₹','#22d3c5')}</div>
 <div class="grid g-2" style="margin-top:14px">${card('Booking activity · 7 days','<div class="chartbox tall"><canvas id="cReal"></canvas></div>')}${card('Upcoming &amp; live tournaments',`<div class="list">${TOURNEYS.filter(t=>t.status!=='Completed').slice(0,5).map(t=>`<div class="li"><div class="grow"><b>${t.name}</b><small>${t.game} · ${t.date} · ${t.time}</small></div><div style="width:150px">${fillBar(t.filled,t.slots)}</div></div>`).join('')||'Koi match nahi'}</div>`,{glow:true})}</div>`};
-chartsOverview=()=>{const all=[...BK.values()].flat(),D=[...Array(7)].map((_,i)=>new Date(Date.now()-(6-i)*864e5));mkChart('cReal',{type:'line',data:{labels:D.map(d=>d.toLocaleDateString('en-IN',{weekday:'short'})),datasets:[{data:D.map(d=>all.filter(x=>x.ts?.toDate?.().toDateString()===d.toDateString()).length),borderColor:'#f6e27a',backgroundColor:'rgba(246,226,122,.18)',fill:true,tension:.4}]},options:chartBase})};
-for(const k of['release']){const o=VIEWS[k];VIEWS[k]=()=>TOURNEYS.some(t=>k==='release'?t.status!=='Completed':t.status!=='Upcoming')?o():'<div class="empty">Abhi koi match nahi hai.</div>'}
-const SAMPLE=['settings'];
-{const o=VIEWS.settings;VIEWS.settings=()=>`<div class="card" style="border-color:#ffb020;color:#ffb020;margin-bottom:14px">Ye page abhi Firebase se juda nahi hai, kuch save nahi hota.</div>`+o()}
-// naya app: nakli numbers hata kar sab zero
-const ZERO={pnl:['Revenue','Expenses','Rewards paid','Refunds','Net profit'],analytics:['Website visitors','Daily logins','Weekly logins','Monthly logins'],requests:['Pending add cash','Pending withdrawals','Approved today','Rejected today'],rewards:['Claimed today','Paid out','Referrals joined'],team:['Groups','Members','Reports'],results:['Players','Total kills','Rank points','Income']};
-for(const[k,L]of Object.entries(ZERO))VIEWS[k]=()=>`<div class="pagehead"><div><h1>${TITLES[k][1].replace('&','&amp;')}</h1><p>Abhi koi data nahi hai.</p></div></div><div class="grid g-kpi">${L.map(l=>kpi(l,/Revenue|Expenses|paid|Paid|Refunds|profit|Income/.test(l)?'₹0':'0','','◈','#d4af37')).join('')}</div>`;
-const acc=()=>{const t=STATE.ntTarget;if(t==='selected'||t==='search')return PLAYERS.filter(p=>STATE.selPlayers.has(p.ign)).map(p=>ACC.get(p.uid));const name=val('#ntTour').split(' · ')[0];return TOURNEYS.filter(x=>t==='participants'||t==='joined'?x.name===h(name)||x.name===name:t==='upcoming'?x.status==='Upcoming':true).flatMap(x=>(BK.get(F(x.id))||[]).map(b=>b.acc))};
-async function notify(list,title,x){const u=[...new Set(list.filter(Boolean))],r=await Promise.allSettled(u.map(id=>addDoc(collection(db,'users',id,'notifs'),{title,x,from:U.uid,ts:serverTimestamp()})));return[r.filter(y=>y.status==='fulfilled').length,u.length]}
+chartsOverview=()=>{const d=[...Array(7)].map((_,i)=>new Date(Date.now()-(6-i)*864e5));mkChart('cReal',{type:'line',data:{labels:d.map(x=>x.toLocaleDateString('en-IN',{weekday:'short'})),datasets:[{data:d.map(x=>D.bookings.filter(b=>b.at?.toDate?.().toDateString()===x.toDateString()).length),borderColor:'#f6e27a',backgroundColor:'rgba(246,226,122,.18)',fill:true,tension:.4}]},options:chartBase})};
+
+VIEWS.pnl=()=>{const s=since(STATE.pnlRange),f=a=>a.filter(x=>ms(x.at)>=s),fee=sum(f(D.bookings),x=>x.fee),prize=sum(f(D.earnings)),code=sum(f(D.redemptions)),net=fee-prize-code;
+return head('Profit','& loss','Entry fee, prize aur redeem code se bana hisaab. (Daily / refer bonus isme nahi hai.)',seg([['today','Today'],['7d','7 Days'],['1m','1 Month'],['all','All Time']],STATE.pnlRange,'pnlRange'))+
+`<div class="grid g-kpi">${kpi('Entry fees',inr(fee),'','₹','#3ddc84')}${kpi('Prizes paid',inr(prize),'','★','#8b5cf6')}${kpi('Redeem codes',inr(code),'','↺','#ffb020')}${kpi('Net',(net<0?'-':'')+inr(Math.abs(net)),'','＝',net<0?'#ff4d5e':'#f6e27a')}${kpi('Add cash approved',inr(sum(f(D.payments.filter(x=>x.status==='approved')))),'','＋','#22d3c5','cash in')}</div>
+<div class="grid g-kpi" style="margin-top:14px">${kpi('Withdrawals paid',inr(sum(f(D.withdrawals.filter(x=>x.status==='paid')))),'','↓','#ff4d5e','cash out')}</div>`};
+chartsPnl=()=>{};chartsAnalytics=()=>{};
+VIEWS.analytics=()=>head('Website','analytics','Players aur booking ka asli data.')+`<div class="grid g-kpi">${kpi('Registered players',D.users.length,'','◉','#d4af37')}${kpi('New today',D.users.filter(u=>ms(u.ts)>=since('today')).length,'','＋','#22d3c5')}${kpi('New · 7 days',D.users.filter(u=>ms(u.ts)>=since('7d')).length,'','◷','#8b5cf6')}${kpi('Total bookings',D.bookings.length,'','⇄','#ffb020')}${kpi('Blocked',D.users.filter(u=>u.blocked).length,'','✕','#ff4d5e')}</div>`;
+
+VIEWS.requests=()=>{const tab=STATE.reqTab,add=tab==='add',list=newest(add?D.payments:D.withdrawals),p=a=>a.filter(x=>x.status==='pending').length;
+return head('Request','management','Add cash aur withdrawal requests.')+`<div class="tabs"><button class="${add?'on':''}" data-act="reqTab" data-v="add">Add cash <span class="n">${p(D.payments)}</span></button><button class="${add?'':'on'}" data-act="reqTab" data-v="wd">Withdrawal <span class="n">${p(D.withdrawals)}</span></button></div><section class="card">`+
+table(['Player','Amount',add?'UTR number':'UPI ID / QR','Requested','Status','Action'],list.map(r=>`<tr><td><b>${h(pname(r.uid))}</b><span class="sub">${h(byId('users',r.uid)?.phone||'')}</span></td><td><b>${inr(r.amt)}</b></td><td class="mono">${add?h(r.id):h(r.upi)}</td><td class="muted small">${when(r.at)}</td><td>${badge(r.status)}</td><td>${r.status!=='pending'?'—':add?`<div class="row"><button class="btn sm gold" data-act="payOk" data-v="${h(r.id)}">Approve</button><button class="btn sm danger" data-act="payNo" data-v="${h(r.id)}">Reject</button></div>`:`<button class="btn sm gold" data-act="wdOpen" data-v="${h(r.id)}">Pay karein</button>`}</td></tr>`))+'</section>'};
+
+VIEWS.results=()=>{const L=TOURNEYS.filter(t=>t.status!=='Upcoming'),t=L.find(x=>x.id===STATE.resSel)||L[0];
+if(!t)return head('Result','management','Match shuru hone ke baad yahan result dalein.')+'<div class="empty">Abhi koi match shuru nahi hua.</div>';
+const tid=F(t.id),done=byId('tournaments',tid)?.done,B=D.bookings.filter(b=>b.tid===tid);
+return head('Result','management','Kills aur prize dalein. Prize seedha wallet me jayega aur Ranks me dikhega.',`<select class="select" style="width:300px" id="resPick">${L.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${x.name} · ${x.date}</option>`).join('')}</select>`)+
+`<section class="card">${table(['Player','UID','Kills','Prize (₹)'],B.map(b=>{const u=byId('users',b.uid),e=byId('earnings',tid+'_'+b.uid);return`<tr><td><b>${h(pname(b.uid))}</b><span class="sub">${h(u?.ign||'')}</span></td><td class="mono">${h(u?.ffuid||'—')}</td><td><input class="input res-k" data-u="${h(b.uid)}" type="number" min="0" style="width:90px" value="${e?.kills||0}" ${done||e?'disabled':''}></td><td><input class="input res-p" data-u="${h(b.uid)}" type="number" min="0" style="width:110px" value="${e?.amt||0}" ${done||e?'disabled':''}></td></tr>`}))}<div class="row" style="justify-content:flex-end;margin-top:14px">${done?'<span class="badge b-ok">Result ho chuka</span>':`<button class="btn gold" data-act="resSave" data-v="${h(tid)}">Result save karein aur prize bhejein</button>`}</div></section>`};
+
+VIEWS.rewards=()=>head('Rewards','management','Redeem code banayein. Player code dalega to paise uske wallet me judenge.')+`<div class="grid g-2">${card('Redeem codes',table(['Code','Amount','Used','Status','Action'],newest(D.codes).map(c=>`<tr><td class="mono"><b>${h(c.id)}</b></td><td>${inr(c.amt)}</td><td>${c.used}/${c.max}</td><td><span class="badge ${c.active&&c.used<c.max?'b-ok':'b-done'}">${c.active?c.used<c.max?'Active':'Used up':'Band'}</span></td><td><button class="btn sm" data-act="codeToggle" data-v="${h(c.id)}">${c.active?'Band karein':'Chalu karein'}</button></td></tr>`)))}${card('Naya code',`<div class="field"><label>Code (khali chhodein to apne aap banega)</label><input class="input mono" id="cCode" maxlength="20"></div><div class="field" style="margin-top:12px"><label>Kitne ₹</label><input class="input" id="cAmt" type="number" min="1"></div><div class="field" style="margin-top:12px"><label>Kitne players use kar sakte hain</label><input class="input" id="cMax" type="number" min="1" value="1"></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gold" data-act="codeNew">Code banayein</button></div>`,{glow:true})}</div>`;
+
+VIEWS.team=()=>head('Team finder','chat','Player group ke messages. Galat message delete karein.')+`<section class="card">${table(['Player','Message','Time','Action'],newest(D.chat).slice(0,100).map(m=>`<tr><td><b>${h(m.name)}</b></td><td style="white-space:normal">${h(m.text)}</td><td class="muted small">${when(m.at)}</td><td><button class="btn sm danger" data-act="chatRm" data-v="${h(m.id)}">Delete</button></td></tr>`))}</section>`;
+
+const up=(id,label)=>`<div class="uploader" id="${id}"><div><b>${label}</b>PNG ya JPG</div></div>`;
+VIEWS.settings=()=>head('Admin','settings','Player ke Home page ka poster.')+`<div class="grid g-half">${card('Home poster',`<div class="field"><label>Title</label><input class="input" id="hTitle" value="${h(HOME.title)}"></div><div class="field" style="margin-top:12px"><label>Details</label><textarea class="textarea" id="hDet">${h(HOME.details)}</textarea></div><div style="margin-top:12px">${up('homeUp','Poster chunein')}</div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gold" data-act="homeSave">Poster save karein</button></div>`,{glow:true})}${card('Preview',img(HOME.img)?`<img src="${HOME.img}" alt="" style="width:100%;border-radius:12px">`:'<div class="empty">Poster nahi hai.</div>')}</div>`;
+TITLES.payment=['System','Payment Details'];
+VIEWS.payment=()=>head('Payment','details','Yahan dala QR aur UPI ID player ke "Add cash" me dikhega.')+`<div class="grid g-half">${card('QR code &amp; UPI ID',`<div class="field"><label>UPI ID</label><input class="input" id="payUpi" value="${h(PAY.upi)}"></div><div style="margin-top:14px">${up('payUp','QR photo chunein')}</div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gold" data-act="savePay">Save payment details</button></div>`,{glow:true})}${card('Preview',img(PAY.qr)?`<div style="text-align:center"><img src="${PAY.qr}" alt="QR" style="max-width:240px;width:100%;border-radius:12px;background:#fff"><p style="margin-top:10px">UPI ID: <b>${h(PAY.upi)}</b></p></div>`:'<div class="empty">Abhi kuch save nahi hai.</div>')}</div>`;
+
+/* player list me wallet button */
+const oP=VIEWS.players;VIEWS.players=()=>oP().replace(/data-act="pProfile" data-v="([^"]*)">Profile<\/button>/g,(m,v)=>m+` <button class="btn sm gold" data-act="pMoney" data-v="${v}">Wallet ±</button>`);
+const oN=VIEWS.notify;VIEWS.notify=()=>oN().replace(/<div class="field span2"><label>Optional image<\/label>[\s\S]*?<\/div><\/div><\/div>/,'').replace(/Saare booked players( ko jayega\.)?/g,(m,a)=>'Saare players'+(a||''));
+/* add tournament: type badalne par bhara hua data na mite */
+const oA=VIEWS.add;let keepOff=false;VIEWS.add=()=>{const k={};if(!keepOff&&$('#fName'))$$('#view input[id],#view select[id],#view textarea[id]').forEach(e=>{if(!e.disabled)k[e.id]=e.value});keepOff=false;
+ queueMicrotask(()=>{for(const i in k){const e=document.getElementById(i);if(e&&!e.disabled){if(!(i==='fFee'||i==='fPrize')||k[i]!=='0')e.value=k[i];e.dispatchEvent(new Input())}}if(banner){const u=$('#view .uploader');if(u)u.innerHTML='<b>Banner chun liya ✓</b>'}});return oA()};
+class Input extends Event{constructor(){super('input',{bubbles:true})}}
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='fSlots'&&$('#pvSlots'))$('#pvSlots').textContent='0 / '+(+e.target.value||0);
+ if(/^pz[123]$/.test(i))e.target.parentNode.querySelector('.amt').textContent=inr(+e.target.value||0);
+ if(i==='payUpi')PAY.upi=e.target.value;if(i==='hTitle')HOME.title=e.target.value;if(i==='hDet')HOME.details=e.target.value});
+
+/* ---------- photo chunna ---------- */
+const pick=(max,done)=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{const i=await createImageBitmap(f.files[0]),k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.8))}catch{toast('Ye photo nahi khuli')}};f.click()};
+document.addEventListener('click',e=>{const u=e.target.closest('.uploader');if(!u)return;
+ if(u.id==='payUp')pick(700,d=>{PAY.qr=d;render()});else if(u.id==='homeUp')pick(900,d=>{HOME.img=d;render()});else if(route==='add')pick(800,d=>{banner=d;u.innerHTML='<b>Banner chun liya ✓</b>'})});
+
+/* ---------- paisa aur notification ---------- */
+const note=(x,uid,title,text)=>x.set(doc(collection(db,'users',uid,'notifs')),{title,x:text,from:U.uid,ts:serverTimestamp()});
+// wallet badlo: plus me bal badhta hai, minus me pehle bal phir bonus
+async function readW(x,uid){const r=doc(db,'wallets',uid),s=await x.get(r);return{r,w:s.exists()?s.data():null}}
+function writeW(x,{r,w},delta){let bal=w?.bal||0,bonus=w?.bonus||0;if(delta<0){const need=-delta;if(bal+bonus<need)throw Error('Wallet me itne paise nahi hain');const a=Math.min(bal,need);bal-=a;bonus-=need-a}else bal+=delta;w?x.update(r,{bal,bonus}):x.set(r,{bal,bonus})}
+const decidePay=(id,ok)=>runTransaction(db,async x=>{const r=doc(db,'payments',id),d=(await x.get(r)).data();if(d.status!=='pending')throw Error('Pehle hi ho chuka');const W=await readW(x,d.uid);
+ x.update(r,{status:ok?'approved':'rejected'});if(ok)writeW(x,W,d.amt);note(x,d.uid,ok?'Add cash approve ho gaya':'Add cash reject hua',ok?`₹${d.amt} aapke wallet me jud gaye.`:`₹${d.amt} ki request reject hui.`)});
+const decideWd=(id,ok)=>runTransaction(db,async x=>{const r=doc(db,'withdrawals',id),d=(await x.get(r)).data();if(d.status!=='pending')throw Error('Pehle hi ho chuka');const W=ok?null:await readW(x,d.uid);
+ x.update(r,{status:ok?'paid':'rejected'});if(!ok)writeW(x,W,d.amt);note(x,d.uid,ok?'Withdrawal ho gaya':'Withdrawal reject hua',ok?`₹${d.amt} aapke UPI par bhej diye gaye.`:`₹${d.amt} wapas wallet me jud gaye.`)});
+const money=(uid,delta,why)=>runTransaction(db,async x=>{const W=await readW(x,uid);writeW(x,W,delta);x.set(doc(collection(db,'walletlog')),{uid,amt:delta,why,by:U.uid,at:serverTimestamp()});
+ note(x,uid,delta<0?'Wallet se paise kate':'Wallet me paise jude',`₹${Math.abs(delta)} ${delta<0?'kaate gaye':'jode gaye'}${why?' · '+why:''}`)});
+
 const roomSel=()=>{const L=TOURNEYS.filter(t=>t.status!=='Completed').sort((a,b)=>a.at-b.at);return L.find(t=>t.id===STATE.relSel)||L[0]};
+const bk=tid=>D.bookings.filter(b=>b.tid===tid);
+async function notify(list,title,text){const u=[...new Set(list.filter(Boolean))],r=await Promise.allSettled(u.map(id=>addDoc(collection(db,'users',id,'notifs'),{title,x:text,from:U.uid,ts:serverTimestamp()})));return[r.filter(y=>y.status==='fulfilled').length,u.length]}
+const targets=()=>{const t=STATE.ntTarget;if(t==='all')return D.users.map(u=>u.id);if(t==='selected'||t==='search')return PLAYERS.filter(p=>STATE.selPlayers.has(p.ign)).map(p=>ACC.get(p.uid));
+ const name=val('#ntTour').split(' · ')[0],el=document.createElement('textarea');el.innerHTML=name;
+ return TOURNEYS.filter(x=>t==='upcoming'?x.status==='Upcoming':byId('tournaments',F(x.id))?.title===el.value).flatMap(x=>bk(F(x.id)).map(b=>b.uid))};
+const playersModal=v=>{const L=bk(F(v));openModal('Booked players',table(['Player','Game naam','UID','Mobile','Fee'],L.map(b=>{const u=byId('users',b.uid)||{};return`<tr><td>${h(pname(b.uid))}</td><td>${h(u.ign||'—')}</td><td class="mono">${h(u.ffuid||'—')}</td><td>${h(u.phone||u.email||'—')}</td><td>${inr(b.fee||0)}</td></tr>`})),'<button class="btn" data-act="closeModal">Close</button>')};
+
+/* ---------- buttons ---------- */
 const A={
-async saveTourney(){const type=STATE.addType||'Free',g=STATE.addGame||'Squad',at=new Date(val('#fDate')+'T'+val('#fTime')).getTime(),title=val('#fName');if(type==='Paid')return toast('Paid tournament abhi band hai. Free ya Practice chunein');if(!title||!(at>Date.now()))return toast('Naam aur aage ka time daalein');
-const o={title,type:type.toLowerCase(),cat:CAT[g]||'br',mode:g==='Lone Wolf'?'Solo':CAT[g]?'Squad':g,at,slots:+val('#fSlots'),fee:0,prize:type==='Free'?+val('#fPrize')||0:0,prizes:type==='Practice'?'':[1,2,3].map(i=>i+'. ₹'+val('#pz'+i)).join('\n'),rules:val('#fRules'),matches:1,done:false,owner:U.uid,oname:'TRINETRA ESPORTS',ts:serverTimestamp()};if(banner)o.banner=banner;
-await addDoc(collection(db,'tournaments'),o);banner='';toast('Tournament publish ho gaya');go('tmanage');await reload()},
-async roomPublish(){const t=roomSel(),room=val('#rId'),pass=val('#rPw');if(!t||!room||!pass)return toast('Room ID aur password dono daalein');const id=F(t.id),old=STATE.rooms[t.id];await setDoc(ref(id,'room','info'),{room,pass});const log=(await getDoc(ref(id,'secret','roomlog'))).data()?.list||[];await setDoc(ref(id,'secret','roomlog'),{list:[...log,{at:Date.now(),by:U.uid,room,pass}].slice(-20)});const[a,b]=await notify(BK.get(id).map(x=>x.acc),old?'Room info update':'Room info aa gayi',RAW.get(id).title);await reload();toast(`Publish ho gaya · ${a}/${b} ko notification`)},
-async roomNotify(){const t=roomSel(),[a,b]=await notify(BK.get(F(t.id)).map(x=>x.acc),'Room info update',RAW.get(F(t.id)).title);toast(`${a}/${b} ko bheja`)},
-async tmPlayers(v){const L=BK.get(F(v))||[];openModal('Players',`<div class="tbl-wrap"><table><tr><th>Team</th><th>UID · naam</th><th>Mobile</th></tr>${L.map(b=>`<tr><td>${h(b.team)}</td><td>${(b.pl||[]).map(p=>h(p.uid)+' · '+h(p.name)).join('<br>')}</td><td>${h(b.ph)}</td></tr>`).join('')||'<tr><td colspan="3">Koi booking nahi</td></tr>'}</table></div>`,'<button class="btn" data-act="closeModal">Close</button>')},
-async tmSave(v){const id=F(v),at=new Date(val('#eDate')+'T'+val('#eTime')).getTime(),o={title:val('#eName'),at,slots:+val('#eSlots')};if(!o.title||!at||!(o.slots>0))return toast('Sahi details bharein');if(RAW.get(id).type!=='paid')o.prize=+val('#ePrize')||0;await updateDoc(ref(id),o);closeModal();await reload();toast('Update ho gaya')},
-async tmClose(v){await updateDoc(ref(F(v)),{closed:true});await reload();toast('Booking close ho gayi')},
-async tmDeleteOk(v){const id=F(v);if(RAW.get(id).type==='paid'){closeModal();return toast('Paid match purane panel se hataiye, taaki refund ho')}await deleteDoc(ref(id,'room','info'));await deleteDoc(ref(id));closeModal();await reload();toast('Delete ho gaya')},
-async ntSend(){const t=val('#ntTitle'),m=val('#ntMsg'),L=acc();if(!t||!m)return toast('Title aur message likhein');if(!L.length)return toast('Koi player nahi mila');const[a,b]=await notify(L,t,m);STATE.history.unshift({t:h(t),who:a+'/'+b+' players',when:'Abhi'});STATE.ntTitle=STATE.ntMsg='';render();toast(`Bheja: ${a}/${b}`)},
+async saveTourney(){const type=STATE.addType||'Free',g=STATE.addGame||'Squad',at=new Date(val('#fDate')+'T'+val('#fTime')).getTime(),title=val('#fName'),slots=Number(val('#fSlots')),fee=type==='Paid'?Number(val('#fFee')):0;
+ if(!title||!(at>Date.now()))return toast('Naam aur aage ka date/time daalein');
+ if(!Number.isInteger(slots)||slots<1||slots>500)return toast('Slot 1 se 500 ke beech daalein');
+ if(type==='Paid'&&!(Number.isInteger(fee)&&fee>=1))return toast('Entry fee daalein');
+ const o={title,type:type.toLowerCase(),cat:CAT[g]||'br',mode:g==='Lone Wolf'?'Solo':CAT[g]?'Squad':g,at,slots,fee,prize:type==='Practice'?0:Number(val('#fPrize'))||0,prizes:type==='Practice'?'':[1,2,3].map(i=>i+'. ₹'+(val('#pz'+i)||0)).join('\n'),gifts:val('#fGifts'),rules:val('#fRules'),done:false,closed:false,owner:U.uid,ts:serverTimestamp()};if(banner)o.banner=banner;
+ await addDoc(collection(db,'tournaments'),o);banner='';keepOff=true;toast('Tournament publish ho gaya');go('tmanage')},
+resetAdd(){keepOff=true;banner='';STATE.addType='Free';STATE.addGame='Squad';render();toast('Form reset')},
+async roomPublish(){const t=roomSel(),rid=val('#rId'),pass=val('#rPw');if(!t||!rid||!pass)return toast('Room ID aur password dono daalein');const id=F(t.id);
+ await setDoc(doc(db,'rooms',id),{rid,pass,at:serverTimestamp()});const[a,b]=await notify(bk(id).map(x=>x.uid),'Room ID aa gaya',byId('tournaments',id).title+' · Room Info me dekhein');toast(`Publish ho gaya · ${a}/${b} ko notification`)},
+async roomNotify(){const t=roomSel(),id=F(t.id),[a,b]=await notify(bk(id).map(x=>x.uid),'Room info update',byId('tournaments',id).title);toast(`${a}/${b} ko bheja`)},
+tmPlayers:playersModal,tmBookings:playersModal,
+async tmSave(v){const id=F(v),at=new Date(val('#eDate')+'T'+val('#eTime')).getTime(),o={title:val('#eName'),at,slots:Number(val('#eSlots'))};if(!o.title||!at||!Number.isInteger(o.slots)||o.slots<Math.max(1,bk(id).length))return toast('Sahi details bharein (slot booked se kam nahi)');o.prize=Number(val('#ePrize'))||0;await updateDoc(doc(db,'tournaments',id),o);closeModal();toast('Update ho gaya')},
+async tmClose(v){await updateDoc(doc(db,'tournaments',F(v)),{closed:true});toast('Booking close ho gayi')},
+async tmDeleteOk(v){const id=F(v),t=byId('tournaments',id);await updateDoc(doc(db,'tournaments',id),{closed:true});
+ for(const b of bk(id))await runTransaction(db,async x=>{const r=doc(db,'bookings',b.id),s=await x.get(r);if(!s.exists())return;const fee=!t.done&&!byId('earnings',id+'_'+b.uid)?s.data().fee||0:0,W=fee?await readW(x,b.uid):null;x.delete(r);if(fee){writeW(x,W,fee);note(x,b.uid,'Match cancel hua',`${t.title}: ₹${fee} wapas wallet me.`)}});
+ await deleteDoc(doc(db,'rooms',id));await deleteDoc(doc(db,'counters',id));await deleteDoc(doc(db,'tournaments',id));closeModal();toast('Delete ho gaya, fee wapas kar di')},
+async resSave(tid){const rows=$$('.res-k').map(k=>{const uid=k.dataset.u;return{uid,kills:Math.floor(+k.value||0),amt:Math.floor(+$$('.res-p').find(p=>p.dataset.u===uid).value||0)}});
+ if(rows.some(r=>r.amt<0||r.kills<0))return toast('Minus number nahi');const total=sum(rows);
+ if(!confirm(`Total ₹${total} prize wallet me jayega. Ek baar save ke baad badal nahi sakte. Pakka?`))return;
+ const t=byId('tournaments',tid);
+ for(const r of rows)await runTransaction(db,async x=>{const e=doc(db,'earnings',tid+'_'+r.uid);if((await x.get(e)).exists())return;const W=r.amt?await readW(x,r.uid):null;x.set(e,{uid:r.uid,tid,name:(byId('users',r.uid)?.ign||pname(r.uid)).slice(0,40),kills:r.kills,amt:r.amt,at:serverTimestamp()});if(r.amt){writeW(x,W,r.amt);note(x,r.uid,'Prize mil gaya',`${t.title}: ₹${r.amt} wallet me jud gaye.`)}});
+ await updateDoc(doc(db,'tournaments',tid),{done:true});toast('Result save ho gaya')},
+async payOk(v){await decidePay(v,true);toast('Approve ho gaya, wallet me jud gaye')},
+async payNo(v){await decidePay(v,false);toast('Reject ho gaya')},
+wdOpen(v){const r=byId('withdrawals',v);openModal('Withdrawal',`<p><b>${h(pname(r.uid))}</b> · <span style="font-size:24px" class="gold-text">${inr(r.amt)}</span></p>${img(r.qr)?`<img src="${r.qr}" alt="Player QR" style="display:block;max-width:240px;margin:14px auto;border-radius:12px;background:#fff">`:''}<p style="text-align:center">UPI ID: <b class="mono">${h(r.upi)}</b></p><p style="text-align:center;margin-top:10px"><a class="btn" href="upi://pay?pa=${encodeURIComponent(r.upi)}&am=${+r.amt}&cu=INR">UPI app kholein</a></p><p class="small muted" style="margin-top:12px">Pehle payment karein, phir "Payment kar diya" dabayein.</p>`,`<button class="btn danger" data-act="wdNo" data-v="${h(v)}">Reject (paise wapas)</button><button class="btn gold" data-act="wdOk" data-v="${h(v)}">Payment kar diya</button>`)},
+async wdOk(v){if(!confirm('Kya aapne payment bhej diya hai?'))return;await decideWd(v,true);closeModal();toast('Confirm ho gaya')},
+async wdNo(v){await decideWd(v,false);closeModal();toast('Reject, paise wapas kar diye')},
+pMoney(v){const uid=ACC.get(v);openModal('Wallet · '+h(pname(uid)),`<p>Abhi wallet me: <b>${inr(wal(uid))}</b></p><div class="field" style="margin-top:12px"><label>Amount (₹)</label><input class="input" id="mAmt" type="number" min="1"></div><div class="field" style="margin-top:12px"><label>Wajah (player ko dikhegi)</label><input class="input" id="mWhy" maxlength="80"></div>`,`<button class="btn danger" data-act="mCut" data-v="${v}">Paise kaatein</button><button class="btn gold" data-act="mAdd" data-v="${v}">Paise jodein</button>`)},
+async mCut(v){await adj(v,-1)},async mAdd(v){await adj(v,1)},
+async pBlock(v){const uid=ACC.get(v),u=byId('users',uid);if(!confirm(u.blocked?'Unblock karein?':'Is player ko block karein?'))return;await updateDoc(doc(db,'users',uid),{blocked:!u.blocked});toast(u.blocked?'Unblock ho gaya':'Block ho gaya')},
+async codeNew(){const code=(val('#cCode')||'TNR'+Math.random().toString(36).slice(2,8)).toUpperCase(),amt=Number(val('#cAmt')),max=Number(val('#cMax'));
+ if(!/^[A-Z0-9]{4,20}$/.test(code))return toast('Code me 4-20 letter/number');if(!Number.isInteger(amt)||amt<1||!Number.isInteger(max)||max<1)return toast('Amount aur limit daalein');
+ if((await getDoc(doc(db,'codes',code))).exists())return toast('Ye code pehle se hai');await setDoc(doc(db,'codes',code),{amt,max,used:0,active:true,at:serverTimestamp()});
+ $('#cCode').value=$('#cAmt').value='';document.activeElement.blur();refresh();openModal('Code ban gaya',`<p style="font-size:28px;text-align:center" class="mono gold-text">${code}</p><p style="text-align:center">${inr(amt)} · ${max} player</p>`,'<button class="btn" data-act="closeModal">Close</button>')},
+async codeToggle(v){await updateDoc(doc(db,'codes',v),{active:!byId('codes',v).active})},
+async chatRm(v){await deleteDoc(doc(db,'chat',v));toast('Message delete ho gaya')},
+async homeSave(){if(!HOME.title&&!HOME.img)return toast('Title ya poster daalein');await setDoc(doc(db,'settings','banner'),{title:val('#hTitle'),details:val('#hDet'),img:HOME.img},{merge:true});toast('Poster save ho gaya')},
+async savePay(){const upi=val('#payUpi');if(!/^[\w.-]+@\w+$/.test(upi))return toast('Sahi UPI ID daalein');if(!PAY.qr)return toast('QR photo chunein');await setDoc(doc(db,'settings','pay'),{upi,qr:PAY.qr},{merge:true});PAY.upi=upi;render();toast('Payment details save ho gayi')},
+async ntSend(){const t=val('#ntTitle'),m=val('#ntMsg'),L=targets();if(!t||!m)return toast('Title aur message likhein');if(!L.length)return toast('Koi player nahi mila');const[a,b]=await notify(L,t,m);STATE.history.unshift({t:h(t),who:a+'/'+b+' players',when:'Abhi'});STATE.ntTitle=STATE.ntMsg='';render();toast(`Bheja: ${a}/${b}`)},
 async saveLink(v){const x=val('#linkIn');if(x&&!x.startsWith('https://'))return toast('Link https:// se shuru ho');await setDoc(doc(db,'settings','links'),{[{YouTube:'yt',Instagram:'ig',Discord:'dc',WhatsApp:'wa'}[v]]:x},{merge:true});STATE.social[v]=h(x);closeModal();render();toast('Link save ho gaya')},
 saveSocial(){toast('Har link "Edit link" se turant save hota hai')},
-pBlock(){toast('Block abhi juda nahi hai. Iske liye Rules update chahiye')},
-exportPlayers(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['UID,Name,Mobile,Joined\n'+PLAYERS.map(p=>[p.uid,p.ign,p.mobile,p.joined].map(x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='players.csv';a.click()}};
-/* ---------- payment details (QR + UPI ID) ---------- */
-let PAY={upi:'',qr:''};
-TITLES.payment=['System','Payment Details'];
-VIEWS.payment=()=>`<div class="pagehead"><div><h1>Payment <span class="gold-text">details</span></h1><p>Yahan dala QR aur UPI ID player ke "Add cash" me dikhega.</p></div></div>
-<div class="grid g-half">${card('QR code &amp; UPI ID',`<div class="field"><label>UPI ID</label><input class="input" id="payUpi" placeholder="name@bank" value="${h(PAY.upi)}"></div><div class="field" style="margin-top:14px"><label>QR code</label><div class="uploader" id="payUp"><div><b>QR photo chunein</b>PNG ya JPG</div></div></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gold" data-act="savePay">Save payment details</button></div>`,{glow:true})}${card('Preview',PAY.qr||PAY.upi?`<div style="text-align:center">${PAY.qr?`<img src="${h(PAY.qr)}" alt="QR" style="max-width:240px;width:100%;border-radius:12px;background:#fff">`:''}<p style="margin-top:10px">UPI ID: <b>${h(PAY.upi)||'—'}</b></p></div>`:'<div class="empty">Abhi kuch save nahi hai.</div>')}</div>`;
-document.addEventListener('input',e=>{if(e.target.id==='payUpi')PAY.upi=e.target.value});
-document.addEventListener('click',e=>{if(!e.target.closest('#payUp'))return;const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{const i=await createImageBitmap(f.files[0]),k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);PAY.qr=c.toDataURL('image/jpeg',.9);render()}catch{toast('Ye photo nahi khuli')}};f.click()});
-A.savePay=async()=>{const upi=val('#payUpi');if(!/^[\w.-]+@\w+$/.test(upi))return toast('Sahi UPI ID daalein');if(!PAY.qr)return toast('QR photo chunein');await setDoc(doc(db,'settings','pay'),{upi,qr:PAY.qr},{merge:true});PAY.upi=upi;render();toast('Payment details save ho gayi')};
+exportPlayers(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['UID,Name,Mobile,Joined,Wallet\n'+D.users.map(u=>[u.ffuid||u.id,pname(u.id),u.phone||u.email||'',bk(u.id).length,wal(u.id)].map(x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='players.csv';a.click()}};
+async function adj(v,sign){const amt=Number(val('#mAmt'));if(!Number.isInteger(amt)||amt<1)return toast('Sahi amount daalein');if(!confirm(`₹${amt} ${sign<0?'kaatne':'jodne'} hain?`))return;await money(ACC.get(v),sign*amt,val('#mWhy'));closeModal();toast('Ho gaya, player ko notification gaya')}
 A.roomRepublish=A.roomPublish;
-window.addEventListener('click',async e=>{if(e.target.closest('#bellBtn')){e.stopImmediatePropagation();return go('notify')}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-if(A[a]){e.stopImmediatePropagation();b.disabled=true;try{await A[a](b.dataset.v)}catch(x){toast('Nahi hua: '+(x.code||x.message))}b.disabled=false}
-else if(SAMPLE.includes(route)&&!/Tab$|Range$|closeModal/.test(a)){e.stopImmediatePropagation();toast('Sample page hai, kuch save nahi hota')}},true);
-document.addEventListener('click',e=>{const u=e.target.closest('.uploader');if(!u||route!=='add')return;const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const i=await createImageBitmap(f.files[0]),c=document.createElement('canvas');c.width=Math.min(800,i.width);c.height=i.height*c.width/i.width;c.getContext('2d').drawImage(i,0,0,c.width,c.height);banner=c.toDataURL('image/jpeg',.7);u.innerHTML='<b>Banner chun liya ✓</b>'};f.click()});
+window.addEventListener('click',async e=>{if(e.target.closest('#bellBtn')){e.stopImmediatePropagation();return go('requests')}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+ if(!A[a])return;e.stopImmediatePropagation();b.disabled=true;try{await A[a](b.dataset.v)}catch(x){toast('Nahi hua: '+(x.code||x.message))}b.disabled=false},true);
+document.addEventListener('keydown',e=>{if(e.target.id==='globalSearch'&&e.key==='Enter'){STATE.pSearch=e.target.value.trim();e.target.blur();go('players')}});
+
+/* ---------- login ---------- */
 $('#lo').onclick=async()=>{if(!confirm('Log out karein?'))return;await signOut(auth);location.reload()};
 $('#ali').onclick=()=>{const id=val('#aid');if(!/^\d{12}$/.test(id))return $('#ale').textContent='12 ank ki ID daalein';signInWithEmailAndPassword(auth,id+'@trinetra.app',$('#apw').value).catch(e=>$('#ale').textContent='Login nahi hua: '+e.code)};
-onAuthStateChanged(auth,async u=>{U=u;off?.();$('#lg').style.display=u?'none':'grid';if(!u)return;if(u.email!=='762917802045@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
-const l=(await getDoc(doc(db,'settings','links'))).data()||{};for(const[k,x]of[['YouTube','yt'],['Instagram','ig'],['Discord','dc'],['WhatsApp','wa']])STATE.social[k]=h(l[x]||'');
-try{const p=(await getDoc(doc(db,'settings','pay'))).data()||{};PAY={upi:p.upi||'',qr:p.qr||''};if(route==='payment')render()}catch(e){toast('Payment details load nahi hui: '+e.code)}
-off=onSnapshot(query(collection(db,'tournaments'),orderBy('ts','desc')),s=>load(s.docs).catch(e=>toast(e.code)),e=>toast(e.code))});
+onAuthStateChanged(auth,async u=>{U=u;subs.forEach(s=>s());subs=[];D=EMPTY();$('#lg').style.display=u?'none':'grid';if(!u)return;
+ if(u.email!=='762917802045@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
+ $('#apw').value='';
+ for(const c in D)subs.push(onSnapshot(collection(db,c),s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));refresh()},e=>toast(c+': '+e.code)));
+ try{const get=async n=>(await getDoc(doc(db,'settings',n))).data()||{},[l,p,b]=await Promise.all([get('links'),get('pay'),get('banner')]);
+  for(const[k,x]of[['YouTube','yt'],['Instagram','ig'],['Discord','dc'],['WhatsApp','wa']])STATE.social[k]=h(l[x]||'');PAY={upi:p.upi||'',qr:img(p.qr)};HOME={title:b.title||'',details:b.details||'',img:img(b.img)};refresh()}catch(e){toast('Settings load nahi hui: '+e.code)}});
 render();
 </script>
 </body>
