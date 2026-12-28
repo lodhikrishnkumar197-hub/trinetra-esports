@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const say=m=>window.soon(m),img=s=>/^data:image\//.test(s||'')?s:'';
 const ref=new URLSearchParams(location.search).get('ref');
 try{if(ref)localStorage.setItem('tnref',ref)}catch{}
-let me,W={bal:0,bonus:0},mine={},rooms={},T={},pay={},banner={},chat=[],page='',period=0,earn=[],notes=[],wds=[],adds=[],links={},wdQr='',subs=[],roomSubs={};
+let me,W={bal:0,bonus:0},mine={},rooms={},T={},pay={},banner={},chat=[],page='',period=0,earn=[],notes=[],wds=[],adds=[],links={},wdQr='',payShot='',subs=[],roomSubs={};
 
 export async function creditRef(uid){let by;try{by=localStorage.getItem('tnref')}catch{}if(!by||by===uid)return;
  const n=1+Math.floor(Math.random()*3),b=writeBatch(db);
@@ -18,13 +18,14 @@ const claimed=()=>W.lastClaim&&day(W.lastClaim.toMillis())===day(Date.now());
 
 let info='help';
 const total=()=>(W.bal||0)+(W.bonus||0),newest=a=>[...a].sort((x,y)=>(y.ts||y.at)?.toMillis()-(x.ts||x.at)?.toMillis());
-const history=(t,a)=>a.length?`<h2 style="margin-top:16px">${t}</h2>`+newest(a).map(r=>`<p class="card wide"><span>₹${esc(r.amt)}</span><b>${{pending:'Pending',approved:'Approve ✔',paid:'Payment ho gaya ✔',rejected:'Reject'}[r.status]||''}</b></p>`).join(''):'';
+const shotOf=r=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(r.shot||'')?`<details><summary>Screenshot dekhein</summary><img class="full" src="${r.shot}" alt=""></details>`:'';
+const history=(t,a)=>a.length?`<h2 style="margin-top:16px">${t}</h2>`+newest(a).map(r=>`<p class="card wide"><span>₹${esc(r.amt)}</span><b>${{pending:'Pending',approved:'Approve ✔',paid:'Payment ho gaya ✔',rejected:'Reject'}[r.status]||''}</b></p>${shotOf(r)}`).join(''):'';
 const INFO={help:['Help & FAQ','<p class="card">Match book karne ke liye Home → mode chunein → Upcoming → JOIN.</p><p class="card">Room ID/Password match se 5–10 minute pehle Room Info me aata hai.</p><p class="card">Add cash request admin check karke approve karta hai.</p><p class="card">Withdraw kam se kam ₹40. Admin payment karke confirm karta hai.</p>'],
  rules:['Game rules','<p class="card">Hack, emulator ya teaming karne par account block ho sakta hai.</p><p class="card">Har match ke apne rules match card me "Prize aur rules" me likhe hain.</p><p class="card">Ek mobile par ek hi account.</p>'],
  terms:['Terms & Privacy','<p class="card">Aapka naam, mobile/email, game UID aur payment details sirf tournament chalane ke liye rakhe jate hain.</p><p class="card">Galat jankari ya fraud par account band ho sakta hai.</p>']};
 const V={
  banner:()=>[banner.title||'Trinetra Esports',`${img(banner.img)?`<img class="full" src="${banner.img}" alt="">`:''}<p class="card pre">${esc(banner.details||'Event ki details jald aayengi.')}</p>`],
- cash:()=>['Wallet',`<p class="card">Wallet: <b>₹${total()}</b></p><div class="tabs"><button class="gold">Add cash</button><button data-a="go" data-v="withdraw">Withdraw</button><button data-a="go" data-v="redeem">Redeem code</button></div>${pay.upi||pay.qr?`<div class="card ctr">${img(pay.qr)?`<img class="qr" src="${pay.qr}" alt="Payment QR">`:''}<p>UPI ID: <b>${esc(pay.upi)}</b></p></div><input id="amt" type="number" inputmode="numeric" min="10" placeholder="Amount (kam se kam ₹10)"><button class="pill" data-a="upi">UPI app se pay karein</button><input id="utr" inputmode="numeric" maxlength="12" placeholder="Payment ke baad 12 ank ka UTR number"><button class="gold big" data-a="pay">Request bhejein</button><p class="hint">Admin payment check karke wallet me paise jodega.</p>`:'<p class="card">Admin ne abhi QR / UPI ID nahi dala.</p>'}${history('Meri add cash requests',adds)}`],
+ cash:()=>['Wallet',`<p class="card">Wallet: <b>₹${total()}</b></p><div class="tabs"><button class="gold">Add cash</button><button data-a="go" data-v="withdraw">Withdraw</button><button data-a="go" data-v="redeem">Redeem code</button></div>${pay.upi||pay.qr?`<div class="card ctr">${img(pay.qr)?`<img class="qr" src="${pay.qr}" alt="Payment QR">`:''}<p>UPI ID: <b>${esc(pay.upi)}</b></p></div><input id="amt" type="number" inputmode="numeric" min="10" placeholder="Amount (kam se kam ₹10)"><button class="pill" data-a="upi">UPI app se pay karein</button><input id="utr" inputmode="numeric" maxlength="12" placeholder="Payment ke baad 12 ank ka UTR number"><label class="card wide"><span>📷 <b>${payShot?'Screenshot lag gaya ✔':'Payment ka screenshot lagayein'}</b></span><input id="pshot" type="file" accept="image/*" style="max-width:130px"></label><button class="gold big" data-a="pay">Request bhejein</button><p class="hint">Admin payment check karke wallet me paise jodega.</p>`:'<p class="card">Admin ne abhi QR / UPI ID nahi dala.</p>'}${history('Meri add cash requests',adds)}`],
  withdraw:()=>['Withdraw',`<p class="card">Wallet: <b>₹${total()}</b></p><input id="wamt" type="number" inputmode="numeric" min="40" placeholder="Amount (kam se kam ₹40)"><input id="wupi" placeholder="Aapka UPI ID (name@bank)"><label class="card wide"><span>📷 <b>${wdQr?'QR chun liya ✔':'Apna QR code chunein'}</b></span><input id="wqr" type="file" accept="image/*" style="max-width:130px"></label><button class="gold big" data-a="withdraw">Withdraw request bhejein</button>${history('Meri withdraw requests',wds)}`],
  redeem:()=>['Redeem code',`<input id="code" maxlength="20" placeholder="Code yahan likhein" style="text-transform:uppercase"><button class="gold big" data-a="redeem">Redeem karein</button>`],
  notes:()=>['Notifications',newest(notes).map(n=>`<p class="card"><b>${esc(n.title)}</b><br>${esc(n.x)}<br><small>${n.ts?new Date(n.ts.toMillis()).toLocaleString('en-IN'):''}</small></p>`).join('')||'<p class="card">Abhi koi notification nahi.</p>'],
@@ -53,7 +54,9 @@ async function act(a,el){
  if(a==='upi'||a==='pay'){const amt=Number($('amt').value);if(!Number.isInteger(amt)||amt<10)return say('Kam se kam ₹10 daalein');
   if(a==='upi')return location.href=`upi://pay?pa=${encodeURIComponent(pay.upi)}&pn=Trinetra%20Esports&am=${amt}&cu=INR`;
   const utr=$('utr').value.trim();if(!/^\d{12}$/.test(utr))return say('12 ank ka sahi UTR daalein');
-  await setDoc(doc(db,'payments',utr),{uid:me.uid,amt,status:'pending',at:serverTimestamp()});$('amt').value=$('utr').value='';return say('Request chali gayi ✔')}
+  el.disabled=true;try{await setDoc(doc(db,'payments',utr),{uid:me.uid,amt,status:'pending',at:serverTimestamp(),...(payShot?{shot:payShot}:{})})}
+  catch(e){el.disabled=false;return say(e.code==='permission-denied'?'Request nahi gayi: ye UTR pehle use ho chuka hai ya account me dikkat hai':'Nahi hua: '+(e.code||e.message))}
+  payShot='';$('amt').value=$('utr').value='';render();return say('Request chali gayi ✔')}
  if(a==='share'){const url=location.origin+location.pathname+'?ref='+me.uid;if(navigator.share)return navigator.share({title:'Trinetra Esports',url}).catch(()=>{});await navigator.clipboard.writeText(url);return say('Link copy ho gaya')}
  if(a==='claim'){const b=todayBooking();await updateDoc(doc(db,'wallets',me.uid),{bonus:increment(1),lastClaim:serverTimestamp(),claimTid:b.tid});return say('₹1 mil gaya ✔')}
  if(a==='send'){const text=$('ct').value.trim();if(!text)return;$('ct').value='';
@@ -82,7 +85,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(e
 const nav=document.querySelectorAll('#nav button');
 nav[1].onclick=()=>openPage('room',1);nav[2].onclick=()=>openPage('team',2);nav[3].onclick=()=>openPage('ranks',3);
 document.querySelector('header [aria-label="Notifications"]').onclick=()=>openPage('notes');
-document.addEventListener('change',e=>{if(e.target.id!=='wqr'||!e.target.files[0])return;createImageBitmap(e.target.files[0]).then(i=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);wdQr=c.toDataURL('image/jpeg',.8);render()}).catch(()=>say('Ye photo nahi khuli'))});
+const shrink=async(file,max)=>{const i=await createImageBitmap(file),k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)};
+document.addEventListener('change',e=>{const id=e.target.id,file=e.target.files?.[0];if(!file||(id!=='wqr'&&id!=='pshot'))return;shrink(file,id==='wqr'?600:1000).then(d=>{if(id==='wqr')wdQr=d;else payShot=d;render()}).catch(()=>say('Ye photo nahi khuli'))});
 /* index.html ke baaki buttons */
 const btn=t=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(t));
 btn('Redeem code').onclick=()=>openPage('redeem');
@@ -98,7 +102,7 @@ document.querySelectorAll('#pro button').forEach((b,i)=>b.onclick=()=>openPage([
 const hero=document.querySelector('.hero');hero.onclick=()=>openPage('banner');hero.querySelector('button').onclick=null;
 
 const watch=(r,f)=>subs.push(onSnapshot(r,f,e=>console.warn(e)));
-onAuthStateChanged(auth,async u=>{subs.forEach(s=>s());Object.values(roomSubs).forEach(s=>s());subs=[];roomSubs={};me=u;mine={};rooms={};window.booked=new Set;window.filled={};earn=[];notes=[];wds=[];adds=[];wdQr='';W={bal:0,bonus:0};chat=[];closePage();if(!u)return;
+onAuthStateChanged(auth,async u=>{subs.forEach(s=>s());Object.values(roomSubs).forEach(s=>s());subs=[];roomSubs={};me=u;mine={};rooms={};window.booked=new Set;window.filled={};earn=[];notes=[];wds=[];adds=[];wdQr='';payShot='';W={bal:0,bonus:0};chat=[];closePage();if(!u)return;
  const w=doc(db,'wallets',u.uid);try{if(!(await getDoc(w)).exists())await setDoc(w,{bal:0,bonus:0})}catch(e){console.warn(e)}
  watch(w,s=>{if(s.exists())W=s.data({serverTimestamps:'estimate'});money();render()});
  watch(doc(db,'settings','pay'),s=>{pay=s.data()||{};if(page==='cash')render()});
