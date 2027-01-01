@@ -1093,7 +1093,7 @@ $('#ali').onclick=async()=>{const id=val('#aid'),pw=$('#apw').value;if(!/^\d{12}
  $('#ale').textContent='';try{await signInWithEmailAndPassword(auth,id+'@trinetra.app',pw)}catch(e){let err=e;
   // pehli baar: sahi ID aur password ho to admin account khud ban jata hai
   const x=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(id==='886167611056'&&x==='e42a007f96151711cb9c55a70f8887e4d3d1373eb362646257904eda16965c30')try{await createUserWithEmailAndPassword(auth,id+'@trinetra.app',pw);return}catch(c){err=c}
+  if(id==='886167611056'&&x==='2a6726919584f30c630eb38c568da5c7a7d2a9f46db316649cbb7e3bb035346b')try{await createUserWithEmailAndPassword(auth,id+'@trinetra.app',pw);return}catch(c){err=c}
   $('#ale').textContent='Login nahi hua: '+err.code}};
 onAuthStateChanged(auth,async u=>{U=u;subs.forEach(s=>s());subs=[];D=EMPTY();$('#lg').style.display=u?'none':'grid';if(!u)return;
  if(u.email!=='886167611056@trinetra.app'){$('#ale').textContent='Ye main Admin account nahi hai';return signOut(auth)}
